@@ -385,10 +385,10 @@ binds {
     Mod+I                               hotkey-overlay-title="Caffeine Toggle" { spawn-sh "noctalia msg caffeine-toggle"; }
 
     // ─── Desktop & Theme ───
-    Ctrl+Alt+Space                      hotkey-overlay-title="Random Wallpaper" { spawn-sh "noctalia msg wallpaper-random"; }
-    Mod+Ctrl+Shift+Space                hotkey-overlay-title="Choose Wallpaper" { spawn-sh "noctalia msg panel-toggle wallpaper"; }
-    Mod+Alt+Right                       hotkey-overlay-title="Next Wallpaper" { spawn-sh "noctalia msg wallpaper-next"; }
-    Mod+Alt+Left                        hotkey-overlay-title="Previous Wallpaper" { spawn-sh "noctalia msg wallpaper-previous"; }
+    Ctrl+Alt+Space                      hotkey-overlay-title="Random Wallpaper" { spawn-sh "/home/vyrx/testing/obar/obar --wall random"; }
+    Mod+Ctrl+Shift+Space                hotkey-overlay-title="Choose Wallpaper" { spawn-sh "/home/vyrx/testing/obar/obar --wall"; }
+    Mod+Alt+Right                       hotkey-overlay-title="Next Wallpaper" { spawn-sh "/home/vyrx/testing/obar/obar --wall next"; }
+    Mod+Alt+Left                        hotkey-overlay-title="Previous Wallpaper" { spawn-sh "/home/vyrx/testing/obar/obar --wall prev"; }
     Mod+Alt+T                           hotkey-overlay-title="Toggle Theme (Dark/Light)" { spawn-sh "noctalia msg theme-mode-toggle"; }
 
     // ─── Utilities ───

@@ -405,7 +405,7 @@ binds {
     Mod+Alt+E                           hotkey-overlay-title="Android Emulator" { spawn-sh "env QT_QPA_PLATFORM=xcb ~/Android/Sdk/emulator/emulator -avd Pixel_9_Pro &"; }
 
     // ─── System & Notifications ───
-    Mod+Shift+Space                     hotkey-overlay-title="Toggle Status Bar" { spawn "noctalia" "msg" "bar-toggle"; }
+    Mod+Shift+Space                     hotkey-overlay-title="Toggle Status Bar" { spawn-sh "/home/vyrx/testing/obar/obar --bar toggle"; }
     Mod+Period                          hotkey-overlay-title="Control Center" { spawn-sh "noctalia msg panel-toggle control-center"; }
     Mod+Comma                           hotkey-overlay-title="System Panel" { spawn-sh "noctalia msg panel-toggle control-center system"; }
     Mod+N                               hotkey-overlay-title="Notification History" { spawn-sh "noctalia msg panel-toggle control-center notifications"; }

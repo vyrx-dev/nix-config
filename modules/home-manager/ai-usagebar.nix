@@ -8,6 +8,7 @@
     [antigravity]
     enabled = true
     agy_binary = "/home/vyrx/.gemini/bin/agy"
+    ide_language_server = false
 
     [opencode-go]
     enabled = true

@@ -408,15 +408,15 @@ binds {
     Mod+Shift+Space                     hotkey-overlay-title="Toggle Status Bar" { spawn-sh "/home/vyrx/testing/obar/obar --bar toggle"; }
     Mod+Period                          hotkey-overlay-title="Control Center" { spawn-sh "noctalia msg panel-toggle control-center"; }
     Mod+Comma                           hotkey-overlay-title="System Panel" { spawn-sh "noctalia msg panel-toggle control-center system"; }
-    Mod+N                               hotkey-overlay-title="Restore Last Notification" { spawn-sh "/home/vyrx/testing/obar/obar --notify restore"; }
+    Mod+N                               hotkey-overlay-title="Notification History" { spawn-sh "/home/vyrx/testing/obar/obar --notify history"; }
     Mod+Ctrl+N                          hotkey-overlay-title="Toggle Do Not Disturb" { spawn-sh "/home/vyrx/testing/obar/obar --notify dnd"; }
     Mod+Shift+W                         hotkey-overlay-title="Weather" { spawn-sh "noctalia msg panel-toggle control-center weather"; }
     Mod+Shift+N                         hotkey-overlay-title="Dismiss All Notifications" { spawn-sh "/home/vyrx/testing/obar/obar --notify dismiss-all"; }
 
     // ─── Screenshots & Recording ───
-    // Mod+P                               hotkey-overlay-title="Screenshot (Fullscreen)" { spawn-sh "/home/vyrx/testing/obar/obar --screenshot output"; }
-    // Mod+Shift+P                         hotkey-overlay-title="Screenshot (Region)" { spawn-sh "/home/vyrx/testing/obar/obar --screenshot region"; }
-    // Mod+Alt+P                           hotkey-overlay-title="Screenshot (Annotate)" { spawn-sh "/home/vyrx/testing/obar/obar --screenshot annotate"; }
+    Mod+P                               hotkey-overlay-title="Screenshot" { spawn-sh "~/Scripts/screenshot"; }
+    Mod+Shift+P                         hotkey-overlay-title="Screenshot (Fullscreen)" { spawn-sh "~/Scripts/screenshot fullscreen"; }
+    Alt+P                               hotkey-overlay-title="Color Picker" { spawn-sh "hyprpicker -a"; }
     Mod+R                               hotkey-overlay-title="Record Screen (Desktop Audio)" { spawn-sh "~/Scripts/screenrecord --with-desktop-audio"; }
     Mod+Shift+R                         hotkey-overlay-title="Record Screen (Microphone)" { spawn-sh "~/Scripts/screenrecord --with-microphone-audio"; }
     Mod+Alt+R                           hotkey-overlay-title="Record Screen (Region)" { spawn-sh "~/Scripts/screenrecord --with-desktop-audio --region"; }

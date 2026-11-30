@@ -7,6 +7,7 @@
     # AI Usage Bar
     [antigravity]
     enabled = true
+    agy_binary = "/home/vyrx/.gemini/bin/agy"
 
     [opencode-go]
     enabled = true

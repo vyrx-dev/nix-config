@@ -378,6 +378,7 @@ binds {
     Mod+C                               hotkey-overlay-title="Zed Editor" { spawn "zeditor"; }
     Mod+Shift+D                         hotkey-overlay-title="Discord" { spawn "vesktop"; }
     Mod+Alt+C                           hotkey-overlay-title="Phone Cam (toggle)" { spawn "phonecam"; }
+    Mod+Alt+F                           hotkey-overlay-title="Phone Cam (front)" { spawn "phonecam" "front"; }
     Mod+M                               hotkey-overlay-title="Spotify" { spawn "spotify"; }
 
     // ─── Terminal Applications ───

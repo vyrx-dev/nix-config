@@ -144,6 +144,7 @@ bindsym $mod+o                               exec obsidian
 bindsym $mod+d                               exec vesktop
 bindsym $mod+m                               exec spotify
 bindsym $mod+Alt+c                           exec phonecam
+bindsym $mod+Alt+f                           exec phonecam front
 bindsym Alt+b                                exec foliate
 
 

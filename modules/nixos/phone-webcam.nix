@@ -24,15 +24,23 @@ in {
     scrcpy
     android-tools
     v4l-utils
+    psmisc # fuser, used to wait until OBS releases the loopback
 
     (writeShellScriptBin "phonecam" ''
       stop_all() { systemctl --user stop phone-webcam@front phone-webcam@back 2>/dev/null || true; }
+
+      # Exact match: "inactive" contains the substring "active".
+      is_on() {
+        local st
+        st=$(systemctl --user show -p ActiveState --value "$1" 2>/dev/null)
+        [[ "$st" == "active" || "$st" == "activating" ]]
+      }
 
       case "''${1:-toggle}" in
         front | back)
           # Single v4l2 device: stop the other camera before starting this one.
           stop_all
-          systemctl --user start "phone-webcam@$1"
+          systemctl --user start --no-block "phone-webcam@$1"
           ;;
         off | stop)
           stop_all
@@ -53,11 +61,12 @@ in {
           systemctl --user status --no-pager phone-webcam@front phone-webcam@back 2>/dev/null || true
           ;;
         *)
-          if systemctl --user is-active --quiet phone-webcam@front ||
-            systemctl --user is-active --quiet phone-webcam@back; then
+          # "activating" counts as on: the unit may be waiting for OBS to
+          # release the loopback before scrcpy can attach.
+          if is_on phone-webcam@front || is_on phone-webcam@back; then
             stop_all
           else
-            systemctl --user start phone-webcam@back
+            systemctl --user start --no-block phone-webcam@back
           fi
           ;;
       esac
@@ -71,7 +80,9 @@ in {
     description = "Phone %i camera -> v4l2loopback (Phone Cam)";
     partOf = ["graphical-session.target"];
     serviceConfig = {
-      ExecStartPre = "${pkgs.android-tools}/bin/adb wait-for-device";
+      # Wait for the phone, then for whoever already has the loopback open
+      # (OBS keeps fds on it). scrcpy cannot attach while a consumer holds it.
+      ExecStartPre = "${pkgs.bash}/bin/bash -c '${pkgs.android-tools}/bin/adb wait-for-device; while ${pkgs.psmisc}/bin/fuser -s ${phoneDev} 2>/dev/null; do sleep 1; done'";
       # h264 is scrcpy's lower-latency codec; 20M is transparent for 1080p30
       # and still trivial for USB 2.0 (~2.5 MB/s).
       ExecStart = lib.concatStringsSep " " [

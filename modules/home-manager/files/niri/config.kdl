@@ -197,6 +197,39 @@ layer-rule {
     }
 }
 
+// obar bar, menus, OSD and notification strips: blur the wallpaper behind them only
+layer-rule {
+    match namespace="^obar$"
+    background-effect {
+        blur true
+        xray true
+    }
+}
+
+layer-rule {
+    match namespace="^obar-menu$"
+    background-effect {
+        blur true
+        xray true
+    }
+}
+
+layer-rule {
+    match namespace="^obar-osd$"
+    background-effect {
+        blur true
+        xray true
+    }
+}
+
+layer-rule {
+    match namespace="^obar-notify$"
+    background-effect {
+        blur true
+        xray true
+    }
+}
+
 
 // ╭───────────────────────────────────────────────────────────────────────╮
 // │ WINDOW RULES                                                          │

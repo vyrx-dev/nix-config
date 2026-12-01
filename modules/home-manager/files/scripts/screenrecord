@@ -24,6 +24,28 @@ for arg in "$@"; do
   esac
 done
 
+# Detect the running compositor once, then ask with the right tool.
+COMPOSITOR="unknown"
+if [[ -n "${NIRI_SOCKET:-}" ]] || [[ "${XDG_CURRENT_DESKTOP:-}" == *niri* ]]; then
+  COMPOSITOR="niri"
+elif [[ -n "${SWAYSOCK:-}" ]] || [[ "${XDG_CURRENT_DESKTOP:-}" == *sway* ]]; then
+  COMPOSITOR="sway"
+fi
+
+focused_output() {
+  case "$COMPOSITOR" in
+  niri) niri msg --json focused-output 2>/dev/null | jq -r '.name // empty' ;;
+  sway) swaymsg -t get_outputs 2>/dev/null | jq -r '.[] | select(.focused == true) | .name' | head -1 ;;
+  esac
+}
+
+monitor_scale() {
+  case "$COMPOSITOR" in
+  niri) niri msg --json focused-output 2>/dev/null | jq -r '.logical.scale // 1.0' ;;
+  sway) swaymsg -t get_outputs 2>/dev/null | jq -r '.[] | select(.focused == true) | .scale // 1.0' | head -1 ;;
+  esac
+}
+
 cleanup_webcam() {
   pkill -f "WebcamOverlay" 2>/dev/null
 }
@@ -31,14 +53,14 @@ cleanup_webcam() {
 start_webcam_overlay() {
   cleanup_webcam
 
-  # Get monitor scale (fallback to 1.0)
-  local scale=1.0
-  if command -v swaymsg >/dev/null; then
-    scale=$(swaymsg -t get_outputs | jq -r '.[] | select(.focused == true) | .scale // 1.0' | head -1)
-  fi
+  # Get monitor scale (fallback to 1.0).
+  local scale
+  scale=$(monitor_scale)
+  [[ -z "$scale" || "$scale" == "null" ]] && scale=1.0
 
   # Target width (base 360px, scaled to monitor)
-  local target_width=$(awk "BEGIN {printf \"%.0f\", 360 * $scale}")
+  local target_width
+  target_width=$(awk -v s="$scale" 'BEGIN {printf "%.0f", 360 * s}')
 
   # Use the phone camera when phonecam is running (producer attached),
   # otherwise fall back to the built-in laptop camera.
@@ -68,7 +90,12 @@ start_webcam_overlay() {
     -fflags nobuffer -flags low_delay \
     -probesize 32 -analyzeduration 0 \
     -loglevel quiet &
+  local pid=$!
   sleep 1
+  if ! kill -0 "$pid" 2>/dev/null; then
+    notify-send "Webcam overlay failed" "Camera not available - start phonecam or check /dev/video0" -u critical -t 4000
+    return 1
+  fi
 }
 
 select_region() {
@@ -97,8 +124,9 @@ start_screenrecording() {
   if [[ "$REGION_SELECT" == "true" ]]; then
     local region
     region=$(select_region) || { cleanup_webcam; return 1; }
-    capture_args=(-w region -region "$region")
-  elif command -v swaymsg >/dev/null 2>&1; then
+    capture_args=(-w "$region")
+  elif command -v slurp >/dev/null 2>&1; then
+    # Ask which output to record (works on both niri and sway via slurp).
     local monitor
     monitor=$(slurp -f '%o' -o 2>/dev/null)
     if [[ -z "$monitor" ]]; then
@@ -106,6 +134,8 @@ start_screenrecording() {
       return 1
     fi
     capture_args=(-w "$monitor")
+  elif [[ -n "$(focused_output)" ]]; then
+    capture_args=(-w "$(focused_output)")
   else
     capture_args=(-w portal)
   fi

@@ -21,7 +21,9 @@
     ./virtualisation.nix
     ./secrets.nix
     ./packages.nix
+    ./antigravity-ide.nix
     ./nix.nix
     ./codex-desktop.nix
+    ./phone-webcam.nix
   ];
 }

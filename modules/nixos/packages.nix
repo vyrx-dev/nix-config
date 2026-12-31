@@ -48,9 +48,9 @@
     antigravity-cli
     codex
     t3code
-    # greetd auto-login leaves the keyring locked; avoid the libsecret hang.
+    # Select the Login keyring explicitly since Niri and Sway do not advertise GNOME.
     (lib.hiPrio (pkgs.writeShellScriptBin "t3code-desktop" ''
-      exec ${pkgs.t3code}/bin/t3code-desktop --password-store=basic "$@"
+      exec ${pkgs.t3code}/bin/t3code-desktop --password-store=gnome-libsecret "$@"
     ''))
 
     # ── Development Tools ────────────────────────────────────────────────
@@ -136,9 +136,9 @@
 
     # ── Internet & Communication ─────────────────────────────────────────
     brave-origin
-    # Same locked-keyring workaround as T3.
+    # Use the same libsecret backend as T3 in both Wayland sessions.
     (lib.hiPrio (pkgs.writeShellScriptBin "brave-origin" ''
-      exec ${pkgs.brave-origin}/bin/brave-origin --password-store=basic "$@"
+      exec ${pkgs.brave-origin}/bin/brave-origin --password-store=gnome-libsecret "$@"
     ''))
     # Firefox-based fallback browser, useful if Chromium/Brave breaks.
     inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default

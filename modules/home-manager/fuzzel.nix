@@ -1,3 +1,4 @@
+# Scripts still use fuzzel --dmenu for custom menus.
 {...}: {
   programs.fuzzel = {
     enable = true;

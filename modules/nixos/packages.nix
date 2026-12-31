@@ -9,7 +9,7 @@
     kanshi
     xwayland-satellite
     wl-clipboard
-    cliphist
+    wl-clip-persist
     grim
     slurp
     satty

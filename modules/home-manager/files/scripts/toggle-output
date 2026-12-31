@@ -4,14 +4,14 @@
 OUTPUT="$1"
 [ -z "$OUTPUT" ] && { echo "usage: ${0##*/} <output>" >&2; exit 2; }
 
-if pgrep -x niri >/dev/null; then
+if [[ -n "${NIRI_SOCKET:-}" || "${XDG_CURRENT_DESKTOP:-}" == *niri* ]]; then
     # An enabled output has a non-null logical geometry; off/absent does not.
     if niri msg --json outputs | jq -e --arg o "$OUTPUT" '.[$o].logical != null' >/dev/null; then
         niri msg output "$OUTPUT" off
     else
         niri msg output "$OUTPUT" on
     fi
-elif pgrep -x sway >/dev/null; then
+elif [[ -n "${SWAYSOCK:-}" || "${XDG_CURRENT_DESKTOP:-}" == *sway* ]]; then
     if swaymsg -t get_outputs | jq -e --arg o "$OUTPUT" '.[] | select(.name == $o) | .active' >/dev/null; then
         swaymsg output "$OUTPUT" disable
     else

@@ -1,10 +1,13 @@
-# Runs MPD as a Home Manager-managed systemd --user service.
-#
-# This module generates ~/.config/mpd/mpd.conf — manual edits to that file
-# will be overwritten. Socket activation (network.startWhenNeeded) means MPD
-# doesn't start at login; it starts lazily when something (rmpc, mpc,
-# mpd-mpris) connects to it, on 127.0.0.1:6600 and $XDG_RUNTIME_DIR/mpd/socket.
-{config, ...}: {
+{config, lib, ...}: {
+  # Start the clients only when a socket connection wakes MPD.
+  systemd.user.services.mpd-mpris = {
+    Install.WantedBy = lib.mkForce ["mpd.service"];
+    Unit = {
+      After = ["mpd.service"];
+      BindsTo = ["mpd.service"];
+    };
+  };
+
   services.mpd = {
     enable = true;
 

@@ -3,6 +3,7 @@
   services.xserver.enable = false;
 
   programs.dconf.enable = true;
+  programs.seahorse.enable = true;
 
   xdg.portal = {
     enable = true;

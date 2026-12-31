@@ -102,29 +102,16 @@ Eight reference configurations plus community discussion were inspected. Seven w
 
 All steps below remain unchecked until the user confirms each one:
 
-- [ ] **V0 — Backup keyrings & profiles (BEFORE activating new PAM config):**
-  Close Brave and T3, then run:
-  ```fish
-  umask 077
-  set backup "$HOME/keyring-recovery-"(date +%Y%m%d-%H%M%S)
-  mkdir -m 700 "$backup"
-  cp -a "$HOME/.local/share/keyrings" "$backup/"
-  cp -a "$HOME/.config/BraveSoftware" "$backup/"
-  cp -a "$HOME/.config/t3code-v2" "$backup/"
-  ```
+- [x] **V0 — Backup keyrings & profiles (completed by user):** Backed up `~/.local/share/keyrings`, `~/.config/BraveSoftware`, and `~/.config/t3code-v2` with fish (`umask 077`).
 
-- [ ] **V1 — Activation (only after V0 backup and user approval):**
-  ```bash
-  sudo nixos-rebuild switch --flake /etc/nixos#nixos-btw
-  ```
-  Confirm activation completes without errors and note the new generation number (keep generation `78` in `systemd-boot`).
+- [x] **V1 — Activation (completed by user):** `nh os switch` activated generation 80 (`34.5 GiB`, `antigravity-ide` removed); generation `78` remains intact in `systemd-boot`.
 
 - [ ] **V2 — Keyring default, password sync, cold boot & manual logout:**
-  1. Open Seahorse (`nix shell nixpkgs#seahorse -c seahorse`), set `Login` as the default keyring, and migrate/verify credentials from `Default Keyring` without deleting it yet.
-  2. Sync the Linux login password with the LUKS/`Login` keyring password using `passwd`.
-  3. Cold boot (LUKS → greetd autologin → Niri): confirm no delayed keyring prompt and `Login` is default and unlocked.
-  4. Manual logout → tuigreet login: confirm the keyring unlocks automatically with the synced password.
-  5. Confirm Brave Origin (including webapps) and T3 still retain sessions (removing `--password-store=basic` happens only after this passes).
+  1. [x] Opened Seahorse, set `Login` as default keyring, and inspected `Default Keyring` (confirmed `Brave Safe Storage`, `Chromium Safe Storage`, `Chrome Safe Storage Control`, `antigravity`, `tldraw@Codex MCP`, and `zed-github-account` were living in `Default Keyring`, proving the root cause of delayed prompts and logouts). Leave `Default Keyring` intact until everything works smoothly in `Login`.
+  2. [ ] Sync the Linux login password with the LUKS/`Login` keyring password using `passwd`.
+  3. [ ] Cold boot (LUKS → greetd autologin → Niri): confirm no delayed keyring prompt and `Login` is default and unlocked.
+  4. [ ] Manual logout → tuigreet login: confirm the keyring unlocks automatically with the synced password.
+  5. [ ] Confirm Brave Origin (including webapps), Zed, Codex MCP, and T3 behave cleanly (Zed GitHub / Codex MCP may ask once to save into `Login`; removing `--password-store=basic` happens only after this passes).
 
 - [ ] **V3 — Niri and Sway sessions:**
   1. Log into **Niri**: verify `obar` bar and notifications, Vicinae launcher plus text/image clipboard history, `toggle-output` on an external monitor, portals (file picker + screen share), and live config editing (edit [config.kdl](/etc/nixos/modules/home-manager/files/niri/config.kdl), confirm Niri auto-reloads).
@@ -145,4 +132,17 @@ All steps below remain unchecked until the user confirms each one:
 
 - [ ] **V6 — Recording smoothness comparison:** Run a 20-second controlled 1080p60 capture of identical desktop animations with (a) OpenScreen, (b) OBS PipeWire, and (c) `gpu-screen-recorder` KMS; compare raw smoothness and decide whether OpenScreen stays.
 
-**After V0–V6 pass and the user confirms:** remove `antigravity-ide`, remove the `--password-store=basic` wrappers after V2, enable automatic system-wide `nh clean --keep 5` only when generation 78 no longer needs protection, and manually review old GE-Proton builds/Docker cache.
+**After V2–V6 pass and the user confirms:** remove the `--password-store=basic` wrappers for Brave Origin and T3, enable automatic system-wide `nh clean --keep 5` once generation `78` no longer needs protection, and complete Section 5 below before merging `refactor/simplify-modernise` into `main`.
+
+---
+
+## 5. Final Docs & Agent-Context Update TODO (Run Once Everything Is Verified)
+
+- [ ] **Update [README.md](/etc/nixos/README.md)** for yourself and other NixOS users:
+  - Accurate overview of hardware, dual-compositor setup (Niri + Sway via `greetd`/`tuigreet` + compositor-scoped portals), `obar` (bar + notifications), `Vicinae` (launcher + text/image clipboard), `Fuzzel` (kept for 5 dmenu scripts), `Seahorse` ("Passwords and Keys"), and `dux-shell` (`dms`).
+  - Document the LUKS → `pam_fde_boot_pw` (`fde_user_guard`) → `Login` keyring flow, live-editable `mkOutOfStoreSymlink` workflow for Niri/Sway, Go + TUI dev toolchain + repo `devShell`, prebuilt `opencode-desktop` & `ai-usagebar` update instructions, battery 60% hwdb setup, and `systemd-boot` rollback instructions.
+- [ ] **Create `AGENTS.md`** in `/etc/nixos` so future AI agents immediately know the repo's invariants and don't break things:
+  - Safety rules (never run switch/boot/test/reboot or touch `hardware-configuration.nix`/LUKS/bootloader without approval; keep `users.mutableUsers = true`; never delete known-good rollback generations).
+  - Architecture & non-obvious invariants: `obar` owns `org.freedesktop.Notifications` (clashes with `dms run`); `pam_succeed_if` guard must stay immediately before `pam_fde_boot_pw` (`[success=ignore default=1]`); `fuzzel` is required by 5 dmenu scripts; `toofan` is user-built locally (keep `Alt+T` binds, don't install via Nix); `opencode-desktop` uses prebuilt `.deb` symlinked to `pkgs.opencode` + `passthru.nixLdLibraries`; `ai-usagebar` uses pinned release binary + `pkgs.antigravity-cli`; `rebuild-nix` uses `git add -N .` for flakes; `hardware.nix` overrides UPower's default battery hwdb.
+  - Link to repeatable performance/closure checks in [NIXOS-PERFORMANCE.md](/etc/nixos/NIXOS-PERFORMANCE.md).
+- [ ] **Clean up tracking file:** Once merged to `main`, archive or remove completed scratch sections from [NIXOS-REVIEW-PLAN.md](/etc/nixos/NIXOS-REVIEW-PLAN.md) so the repo stays lean.

@@ -9,9 +9,7 @@ exec_always {
     gsettings set org.gnome.desktop.interface cursor-size 24
 }
 
-# ╭───────────────────────────────────────────────────────────────────────╮
-# │ STARTUP                                                               │
-# ╰───────────────────────────────────────────────────────────────────────╯
+# STARTUP
 exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway
 exec systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP PATH
 
@@ -23,9 +21,7 @@ exec wl-clip-persist --clipboard regular
 exec wl-paste --watch cliphist store
 exec ~/Scripts/battery-monitor
 
-# ╭───────────────────────────────────────────────────────────────────────╮
-# │ VARIABLES                                                             │
-# ╰───────────────────────────────────────────────────────────────────────╯
+# VARIABLES
 set $mod Mod4
 set $left h
 set $down j
@@ -34,9 +30,7 @@ set $right l
 set $term foot
 set $menu fuzzel
 
-# ╭───────────────────────────────────────────────────────────────────────╮
-# │ INPUT & IDLE                                                          │
-# ╰───────────────────────────────────────────────────────────────────────╯
+# INPUT & IDLE
 input type:touchpad {
     dwt enabled
     tap enabled
@@ -51,15 +45,12 @@ input * {
     repeat_rate 60
 }
 
-# Lock after 300s (5min), turn off monitors after 600s (10min), lock before sleep
 exec swayidle -w \
     timeout 300 'swaylock -f' \
     timeout 600 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
     before-sleep 'swaylock -f'
 
-# ╭───────────────────────────────────────────────────────────────────────╮
-# │ APPEARANCE & BEHAVIOR                                                 │
-# ╰───────────────────────────────────────────────────────────────────────╯
+# APPEARANCE & BEHAVIOR
 client.focused #718096 #404552 #f7fafc #718096 #718096
 
 gaps inner 5
@@ -82,9 +73,7 @@ mouse_warping output
 seat * hide_cursor 8000
 seat * hide_cursor when-typing enable
 
-# ╭───────────────────────────────────────────────────────────────────────╮
-# │ WINDOW RULES                                                          │
-# ╰───────────────────────────────────────────────────────────────────────╯
+# WINDOW RULES
 # ─── Workspace Assignments ───
 assign [app_id="code"] workspace number 2
 assign [app_id="dev.zed.Zed"] workspace number 2
@@ -121,9 +110,7 @@ for_window [title="cliamp-music"] floating enable, resize set width 900 height 6
 for_window [title="toofan-tui"] floating enable, resize set width 900 height 600, move position center
 for_window [title="yazi"] floating enable, resize set width 1100 height 700, move position center
 
-# ╭───────────────────────────────────────────────────────────────────────╮
-# │ KEYBINDINGS                                                           │
-# ╰───────────────────────────────────────────────────────────────────────╯
+# KEYBINDINGS
 # ─── Core Applications ───
 bindsym $mod+Return                          exec $term
 bindsym $mod+Space                           exec $menu
@@ -139,7 +126,6 @@ bindsym $mod+Alt+f                           exec phonecam front
 bindsym Alt+b                                exec foliate
 
 
-# ─── kill app ───
 bindsym $mod+q                               kill
 
 # ─── Terminal Applications ───
@@ -148,7 +134,6 @@ bindsym Alt+M                                exec foot  --title='rmpc' -e rmpc
 bindsym Alt+t                                exec foot --title='toofan-tui' -e toofan
 bindsym Alt+Q                                exec foot  --title='yazi' -e yazi
 bindsym Alt+G                                exec foot --title='gh-dash' -e gh-dash
-# bindsym Alt+S                                exec foot --title='wiremix' -e wiremix
 bindsym Alt+W                                exec foot --title='wifitui' -e wifitui
 bindsym Alt+N                                exec foot -e nvim
 bindsym Alt+Escape                           exec foot -e tmux a
@@ -232,10 +217,6 @@ bindsym XF86MonBrightnessUp                  exec brightnessctl set 10%+
 bindsym $mod+Alt+XF86AudioRaiseVolume        exec brightnessctl --class=backlight set +10%
 bindsym $mod+Alt+XF86AudioLowerVolume        exec brightnessctl --class=backlight set 10%-
 
-# ─── External Monitor Brightness ───
-# bindsym $mod+XF86AudioRaiseVolume            exec ddcutil setvcp 10 + 10
-# bindsym $mod+XF86AudioLowerVolume            exec ddcutil setvcp 10 - 10
-
 # ─── External Monitor Brightness (obar OSD) ───
 bindsym --locked $mod+XF86AudioRaiseVolume            exec ddcutil setvcp 10 + 10 && ddcutil -t getvcp 10 | awk '$1 == "VCP" && $2 == "10" && $3 == "C" && $5 > 0 {print int(100 * $4 / $5 + 0.5)}' | xargs -r /home/vyrx/testing/obar/obar --osd brightness
 bindsym --locked $mod+XF86AudioLowerVolume            exec ddcutil setvcp 10 - 10 && ddcutil -t getvcp 10 | awk '$1 == "VCP" && $2 == "10" && $3 == "C" && $5 > 0 {print int(100 * $4 / $5 + 0.5)}' | xargs -r /home/vyrx/testing/obar/obar --osd brightness
@@ -314,7 +295,5 @@ mode "resize" {
     bindsym Escape                               mode "default"
 }
 
-# ╭───────────────────────────────────────────────────────────────────────╮
-# │ INCLUDES                                                              │
-# ╰───────────────────────────────────────────────────────────────────────╯
+# INCLUDES
 include /etc/sway/config.d/*

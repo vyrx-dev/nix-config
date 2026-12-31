@@ -1,5 +1,3 @@
-# Home Manager configuration for user vyrx.
-# This is imported as a NixOS module via home-manager.users.vyrx.
 {...}: {
   imports = [
     ../../modules/home-manager

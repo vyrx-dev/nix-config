@@ -17,7 +17,6 @@ if [[ ${#APP_NAMES[@]} -eq 0 ]]; then
   exit 0
 fi
 
-# Let user select apps to remove
 SELECTED=$(printf '%s\n' "${APP_NAMES[@]}" | gum choose --no-limit \
   --cursor="› " \
   --cursor-prefix="○ " \
@@ -30,7 +29,6 @@ if [[ -z "$SELECTED" ]]; then
   exit 0
 fi
 
-# Remove selected apps
 while IFS= read -r app; do
   rm -f "$APPS_DIR/$app.desktop"
   rm -f "$ICON_DIR/$app.png"

@@ -24,26 +24,20 @@ declare -A stations=(
 	["YT - Dream On"]="https://youtu.be/Yq4KA0mUnC8"
 )
 
-# Toggle logic: Stop playback if already running
 if pkill -x mpv; then
 	notify-send -u low "Music Player" "Playback stopped"
 	exit 0
 fi
 
-# Prepare and sort station names
 mapfile -t station_names < <(printf "%s\n" "${!stations[@]}" | sort)
 
-# Get selection index from Fuzzel
 choice_index=$(printf "%s\n" "${station_names[@]}" | fuzzel $FUZZEL_OPTS)
 
-# Exit if user cancels (Esc)
 [[ -z "$choice_index" ]] && exit 0
 
-# Extract selection
 selected_name="${station_names[$choice_index]}"
 url="${stations[$selected_name]}"
 
-# Notify and play
 # --script-opts=ytdl_hook-ytdl_path=yt-dlp forces mpv to use the correct tool
 notify-send -u normal "Now Playing" "$selected_name"
 mpv --vid=no --script-opts=ytdl_hook-ytdl_path=yt-dlp "$url"

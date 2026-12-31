@@ -35,14 +35,11 @@ fi
 
 name=$(basename "$selected" | tr '.' '_')
 
-# tmux not running
 if [[ -z $TMUX ]] && ! pgrep -q tmux; then
     tmux new-session -s "$name" -c "$selected"
     exit 0
 fi
 
-# create session if needed
 tmux has-session -t "$name" 2>/dev/null || tmux new-session -ds "$name" -c "$selected"
 
-# attach or switch
 tmux switch-client -t "$name" 2>/dev/null || tmux attach -t "$name"

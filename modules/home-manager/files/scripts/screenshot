@@ -5,7 +5,6 @@ mkdir -p "$OUTPUT_DIR"
 
 pkill -0 slurp 2>/dev/null && exit 0
 
-# Detect compositor
 if pgrep -x niri >/dev/null; then
     COMP=niri
 elif pgrep -x sway >/dev/null; then

@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 
-# Open the current repository in the browser
 
-# Get current tmux pane directory or fallback to pwd
 if [ -n "$TMUX" ]; then
   path=$(tmux display-message -p "#{pane_current_path}")
 else

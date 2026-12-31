@@ -51,7 +51,6 @@ WEBAPPS=(
 WEBAPP_INSTALL="$HOME/Scripts/webapp-install"
 
 install_webapps() {
-    # Build selection list
     local options=()
     for entry in "${WEBAPPS[@]}"; do
         IFS='|' read -r name url icon <<<"$entry"
@@ -72,12 +71,9 @@ install_webapps() {
         return
     }
 
-    # Install selected apps
     while IFS= read -r choice; do
-        # Remove suffix if present (single selection)
         name="${choice% (installed)}"
 
-        # Find the entry for selected app
         for entry in "${WEBAPPS[@]}"; do
             IFS='|' read -r n url icon <<<"$entry"
             if [[ "$n" == "$name" ]]; then
@@ -93,5 +89,4 @@ install_webapps() {
     echo -e "\nDone! Apps available in launcher (Mod + Space)"
 }
 
-# Run if executed directly
 [[ "${BASH_SOURCE[0]}" == "${0}" ]] && install_webapps

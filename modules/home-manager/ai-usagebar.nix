@@ -46,7 +46,6 @@ in
   home.packages = [usagebar];
 
   xdg.configFile."ai-usagebar/config.toml".text = ''
-    # AI Usage Bar
     [antigravity]
     enabled = true
     agy_binary = "${pkgs.antigravity-cli}/bin/agy"

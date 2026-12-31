@@ -1,10 +1,6 @@
-// Niri Configuration
 // https://github.com/YaLTeR/niri/wiki/Configuration
 
-
-// ╭───────────────────────────────────────────────────────────────────────╮
-// │ GENERAL                                                               │
-// ╰───────────────────────────────────────────────────────────────────────╯
+// GENERAL
 
 prefer-no-csd
 screenshot-path null
@@ -18,9 +14,7 @@ debug {
 }
 
 
-// ╭───────────────────────────────────────────────────────────────────────╮
-// │ ENVIRONMENT                                                           │
-// ╰───────────────────────────────────────────────────────────────────────╯
+// ENVIRONMENT
 
 environment {
     ELECTRON_OZONE_PLATFORM_HINT "auto"
@@ -35,9 +29,7 @@ environment {
 }
 
 
-// ╭───────────────────────────────────────────────────────────────────────╮
-// │ INPUT                                                                 │
-// ╰───────────────────────────────────────────────────────────────────────╯
+// INPUT
 
 input {
     keyboard {
@@ -59,9 +51,7 @@ input {
 }
 
 
-// ╭───────────────────────────────────────────────────────────────────────╮
-// │ OUTPUTS                                                               │
-// ╰───────────────────────────────────────────────────────────────────────╯
+// OUTPUTS
 
 output "eDP-1" {
     mode "1920x1080@144.003"
@@ -79,9 +69,7 @@ output "HDMI-A-1" {
 }
 
 
-// ╭───────────────────────────────────────────────────────────────────────╮
-// │ STARTUP APPLICATIONS                                                  │
-// ╰───────────────────────────────────────────────────────────────────────╯
+// STARTUP APPLICATIONS
 
 spawn-sh-at-startup "while ! busctl --user status org.gnome.Mutter.ScreenCast >/dev/null 2>&1; do sleep 0.2; done; pkill -f xdg-desktop-portal-gnome"
 
@@ -90,12 +78,9 @@ spawn-sh-at-startup "wl-clip-persist --clipboard regular"
 spawn-at-startup "vicinae" "server"
 spawn-at-startup "kdeconnect-indicator"
 spawn-at-startup "/home/vyrx/testing/obar/obar"
-// spawn-sh-at-startup "$HOME/Scripts/battery-monitor"
 
 
-// ╭───────────────────────────────────────────────────────────────────────╮
-// │ LAYOUT & APPEARANCE                                                   │
-// ╰───────────────────────────────────────────────────────────────────────╯
+// LAYOUT & APPEARANCE
 
 layout {
     gaps 7
@@ -135,9 +120,7 @@ blur {
 }
 
 
-// ╭───────────────────────────────────────────────────────────────────────╮
-// │ ANIMATIONS                                                            │
-// ╰───────────────────────────────────────────────────────────────────────╯
+// ANIMATIONS
 
 animations {
     workspace-switch { duration-ms 120; curve "ease-out-expo"; }
@@ -154,9 +137,7 @@ animations {
 }
 
 
-// ╭───────────────────────────────────────────────────────────────────────╮
-// │ LAYER RULES                                                           │
-// ╰───────────────────────────────────────────────────────────────────────╯
+// LAYER RULES
 
 // Fuzzel blur & transparency
 layer-rule {
@@ -202,9 +183,7 @@ layer-rule {
 }
 
 
-// ╭───────────────────────────────────────────────────────────────────────╮
-// │ WINDOW RULES                                                          │
-// ╰───────────────────────────────────────────────────────────────────────╯
+// WINDOW RULES
 
 // Global defaults
 window-rule {
@@ -369,9 +348,7 @@ window-rule {
 }
 
 
-// ╭───────────────────────────────────────────────────────────────────────╮
-// │ KEYBINDINGS                                                           │
-// ╰───────────────────────────────────────────────────────────────────────╯
+// KEYBINDINGS
 
 
 binds {
@@ -402,12 +379,9 @@ binds {
     Mod+Alt+M                           hotkey-overlay-title="rmpc" { spawn-sh "foot --title='cliamp-music' -e cliamp"; }
     Alt+T                               hotkey-overlay-title="Toofan" { spawn-sh "foot --title='toofan-tui' -e toofan"; }
     Alt+G                               hotkey-overlay-title="gh-dash" { spawn-sh "foot --title='gh-dash' -e gh-dash"; }
-    // Alt+S                               hotkey-overlay-title="Volume Mixer" { spawn-sh "foot --title='wiremix' -e wiremix"; }
     Alt+W                               hotkey-overlay-title="WiFi" { spawn-sh "foot --title='wifitui' -e wifitui"; }
     Alt+B                               hotkey-overlay-title="Books" { spawn "foliate"; }
     Alt+L                               hotkey-overlay-title="Suspend & Lock" { spawn-sh "systemctl suspend && swaylock"; }
-    // Alt+Space                           hotkey-overlay-title="Attach Tmux" { spawn-sh "foot -e tmux a"; }
-    // Alt+Return                       { spawn-sh "foot --title='gh-notify' -e sh -c 'gh notify; read'"; }
 
     // ─── Web Applications ───
     Mod+A                               hotkey-overlay-title="ChatGPT" { spawn-sh "~/Scripts/launch-webapp https://chatgpt.com"; }

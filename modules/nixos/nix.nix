@@ -1,4 +1,13 @@
 {pkgs, ...}: {
+  programs.nh = {
+    enable = true;
+    flake = "/etc/nixos";
+    clean = {
+      enable = true;
+      extraArgs = "--keep 5 --keep-since 7d";
+    };
+  };
+
   # nix-ld: lets prebuilt (non-Nix) dynamic binaries run on NixOS.
   programs.nix-ld = {
     enable = true;
@@ -24,6 +33,5 @@
       trusted-users = ["root" "vyrx"];
       auto-optimise-store = true;
     };
-    # Home Manager runs nh clean user weekly. System generations are separate.
   };
 }

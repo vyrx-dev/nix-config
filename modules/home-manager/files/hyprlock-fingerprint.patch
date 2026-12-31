@@ -1,0 +1,39 @@
+--- a/src/auth/Fingerprint.cpp
++++ b/src/auth/Fingerprint.cpp
+@@ -69,0 +70,3 @@
++    static const auto FINGERPRINTFAIL    = g_pConfigManager->getValue<Hyprlang::STRING>("auth:fingerprint:fail_message");
++    m_sFingerprintFail                   = *FINGERPRINTFAIL;
++    m_sPrompt                            = m_sFingerprintReady;
+@@ -188,0 +192 @@
++            m_sPrompt = m_sFingerprintFail;
+@@ -199,0 +204 @@
++            m_sPrompt        = m_sFingerprintFail;
+@@ -209 +214 @@
+-            m_sPrompt = "Please retry fingerprint scan";
++            m_sPrompt = m_sFingerprintFail;
+@@ -213 +218 @@
+-            m_sPrompt = "Swipe too short - try again";
++            m_sPrompt = m_sFingerprintFail;
+@@ -217 +222 @@
+-            m_sPrompt = "Finger not centered - try again";
++            m_sPrompt = m_sFingerprintFail;
+@@ -221 +226 @@
+-            m_sPrompt = "Remove your finger and try again";
++            m_sPrompt = m_sFingerprintFail;
+@@ -223,0 +229 @@
++            m_sPrompt          = m_sFingerprintFail;
+@@ -268 +274 @@
+-            if (isRetry) {
++            if (isRetry)
+@@ -270,2 +276 @@
+-                m_sPrompt = "Could not match fingerprint. Try again.";
+-            } else
++            else
+--- a/src/auth/Fingerprint.hpp
++++ b/src/auth/Fingerprint.hpp
+@@ -37,0 +38 @@
++    std::string m_sFingerprintFail;
+--- a/src/config/ConfigManager.cpp
++++ b/src/config/ConfigManager.cpp
+@@ -256,0 +257 @@
++    m_config.addConfigValue("auth:fingerprint:fail_message", Hyprlang::STRING{"Fingerprint did not match"});

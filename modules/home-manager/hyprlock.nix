@@ -16,6 +16,10 @@
         substituteInPlace CMakeLists.txt \
           --replace-fail 'sdbus-c++>=2.0.0' 'sdbus-c++>=2.0.0
   libsystemd'
+
+        # Icon-only fingerprint feedback: show the prompt immediately, add a
+        # configurable fail_message, and drop hardcoded English status text.
+        patch -p1 < ${./files/hyprlock-fingerprint.patch}
       '';
   });
 
@@ -88,8 +92,9 @@ in {
         };
         fingerprint = {
           enabled = fingerprint;
-          ready_message = "touch sensor";
-          present_message = "verifying...";
+          ready_message = "<span foreground='##b9b9c3'>󰈷</span>";
+          present_message = "<span foreground='##78dc96'>󰈷</span>";
+          fail_message = "<span foreground='##e1555a'>󰈷</span>";
           retry_delay = 150;
         };
       };
@@ -142,10 +147,10 @@ in {
         }
       ] ++ lib.optional fingerprint {
         monitor = "";
-        text = "󰈷  $FPRINTPROMPT";
+        text = "$FPRINTPROMPT";
         font_family = "JetBrainsMono Nerd Font";
-        font_size = 11;
-        color = "rgba(210, 210, 218, 0.52)";
+        font_size = 24;
+        color = "rgba(185, 185, 195, 1.0)";
         position = "0, -88";
         halign = "center";
         valign = "center";
@@ -166,7 +171,7 @@ in {
         font_color = "rgba(242, 242, 245, 0.96)";
         font_family = "Inter";
         placeholder_text = "";
-        fail_text = "<i>$FAIL</i>";
+        fail_text = "";
         dots_center = true;
         dots_size = 0.24;
         dots_spacing = 0.22;

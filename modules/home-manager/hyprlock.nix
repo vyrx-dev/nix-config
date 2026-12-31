@@ -96,18 +96,25 @@ in {
 
       background = [{
         monitor = "";
-        path = "";
-        color = "rgba(10, 10, 12, 1.0)";
+        path = "screenshot";
+        color = "rgba(18, 18, 20, 1.0)";
+        blur_passes = 2;
+        blur_size = 6;
+        noise = 0.0117;
+        contrast = 0.92;
+        brightness = 0.42;
       }];
 
       image = [{
         monitor = "";
         path = "${../../assets/robot.png}";
-        size = 136;
+        size = 104;
         rounding = -1;
-        border_size = 1;
-        border_color = "rgba(255, 255, 255, 0.14)";
-        position = "0, 185";
+        border_size = 0;
+        shadow_passes = 2;
+        shadow_size = 8;
+        shadow_color = "rgba(0, 0, 0, 0.55)";
+        position = "0, 48";
         halign = "center";
         valign = "center";
       }];
@@ -115,21 +122,21 @@ in {
       label = [
         {
           monitor = "";
-          text = "$TIME";
-          font_family = "JetBrainsMono Nerd Font";
-          font_size = 56;
-          color = "rgba(235, 235, 240, 0.96)";
-          position = "0, 58";
+          text = "<b>$TIME</b>";
+          font_family = "Inter";
+          font_size = 68;
+          color = "rgba(242, 242, 245, 0.96)";
+          position = "0, 325";
           halign = "center";
           valign = "center";
         }
         {
           monitor = "";
-          text = "cmd[update:60000] ${pkgs.coreutils}/bin/date '+%a %Y-%m-%d  //  vyrx@nixos-btw'";
-          font_family = "JetBrainsMono Nerd Font";
-          font_size = 12;
-          color = "rgba(155, 160, 170, 0.78)";
-          position = "0, 8";
+          text = "cmd[update:60000] ${pkgs.coreutils}/bin/date '+%A, %B %-d'";
+          font_family = "Inter";
+          font_size = 18;
+          color = "rgba(225, 225, 230, 0.85)";
+          position = "0, 260";
           halign = "center";
           valign = "center";
         }
@@ -137,32 +144,33 @@ in {
         monitor = "";
         text = "󰈷  $FPRINTPROMPT";
         font_family = "JetBrainsMono Nerd Font";
-        font_size = 12;
-        color = "rgba(180, 185, 195, 0.72)";
-        position = "0, -104";
+        font_size = 11;
+        color = "rgba(210, 210, 218, 0.52)";
+        position = "0, -88";
         halign = "center";
         valign = "center";
       };
 
       input-field = [{
         monitor = "";
-        size = "260, 40";
-        position = "0, -56";
+        size = "185, 42";
+        position = "0, -44";
         halign = "center";
         valign = "center";
-        rounding = 6;
-        outline_thickness = 1;
-        outer_color = "rgba(255, 255, 255, 0.20)";
-        inner_color = "rgba(18, 18, 22, 1.0)";
-        check_color = "rgba(120, 220, 150, 0.85)";
-        fail_color = "rgba(225, 65, 75, 0.90)";
-        font_color = "rgba(235, 235, 240, 0.95)";
-        font_family = "JetBrainsMono Nerd Font";
-        placeholder_text = "passphrase";
-        fail_text = "denied ($ATTEMPTS)";
+        rounding = -1;
+        outline_thickness = 2;
+        outer_color = "rgba(185, 185, 192, 0.45)";
+        inner_color = "rgba(16, 16, 20, 0.84)";
+        check_color = "rgba(255, 255, 255, 0.72)";
+        fail_color = "rgba(225, 85, 90, 0.85)";
+        font_color = "rgba(242, 242, 245, 0.96)";
+        font_family = "Inter";
+        placeholder_text = "";
+        fail_text = "<i>$FAIL</i>";
         dots_center = true;
-        dots_size = 0.22;
-        dots_spacing = 0.25;
+        dots_size = 0.24;
+        dots_spacing = 0.22;
+        dots_rounding = -1;
         fade_on_empty = false;
       }];
     };

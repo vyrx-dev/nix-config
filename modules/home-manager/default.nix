@@ -6,14 +6,11 @@
     ./rmpc.nix
     ./niri.nix
     ./sway.nix
-    ./waybar.nix
-    ./mako.nix
     ./kitty.nix
     ./foot.nix
     ./fuzzel.nix
     ./browsers.nix
     ./starship.nix
-    # ./ghostty.nix
     ./fish.nix
     ./direnv.nix
     ./dirs.nix
@@ -27,7 +24,6 @@
     ./ai-usagebar.nix
     ./toofan.nix
     ./gh-notify.nix
-    ./herdr.nix
     ./nh.nix
     ./scripts.nix
     ./easyeffects.nix

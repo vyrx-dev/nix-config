@@ -23,8 +23,6 @@
       experimental-features = ["nix-command" "flakes"];
       trusted-users = ["root" "vyrx"];
       auto-optimise-store = true;
-      extra-substituters = ["https://noctalia.cachix.org"];
-      extra-trusted-public-keys = ["noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="];
     };
     # Home Manager runs nh clean user weekly. System generations are separate.
   };

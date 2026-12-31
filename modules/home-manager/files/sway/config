@@ -17,8 +17,6 @@ exec systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP PAT
 
 exec kanshi
 exec_always kanshictl reload
-# exec waybar
-# exec mako
 exec /home/vyrx/testing/obar/obar
 exec kdeconnect-indicator
 exec blueman-applet
@@ -184,9 +182,6 @@ bindsym $mod+Shift+M                         exec ~/Scripts/beats
 bindsym $mod+Alt+Space                       exec ~/Scripts/game-menu
 
 # ─── Notifications ───
-# bindsym $mod+Shift+n                         exec makoctl dismiss -a
-# bindsym $mod+n                               exec makoctl restore
-# bindsym $mod+Ctrl+n                          exec makoctl mode -t do-not-disturb
 
 # ─── Notifications (obar) ───
 bindsym $mod+n                               exec /home/vyrx/testing/obar/obar --notify history
@@ -204,7 +199,6 @@ bindsym $mod+Shift+P                         exec ~/Scripts/screenshot fullscree
 bindsym Alt+P                                exec hyprpicker -a
 
 # ─── Bar ───
-# bindsym $mod+Shift+Space exec ~/Scripts/toggle-waybar
 # bindsym $mod+Shift+Space                     bar mode toggle
 
 # ─── Bar (obar) ───
@@ -247,7 +241,6 @@ bindsym --locked                             XF86AudioMute exec pactl set-sink-m
 bindsym --locked                             XF86AudioLowerVolume exec pactl set-sink-volume @DEFAULT_SINK@ -5%
 bindsym --locked                             XF86AudioRaiseVolume exec pactl set-sink-volume @DEFAULT_SINK@ +5%
 bindsym --locked                             XF86AudioMicMute exec pactl set-source-mute @DEFAULT_SOURCE@ toggle
-bindsym $mod+period                                exec voxtype record toggle
 bindsym $mod+Alt+m                           exec foot --title='cliamp-music' -e cliamp
 bindsym $mod+XF86AudioMute                   exec ~/Scripts/audio-switch
 

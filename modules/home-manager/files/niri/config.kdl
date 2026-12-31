@@ -86,16 +86,12 @@ output "HDMI-A-1" {
 spawn-sh-at-startup "while ! busctl --user status org.gnome.Mutter.ScreenCast >/dev/null 2>&1; do sleep 0.2; done; pkill -f xdg-desktop-portal-gnome"
 
 spawn-sh-at-startup "swayidle -w timeout 300 'swaylock -f' timeout 600 'niri msg action power-off-monitors' resume 'niri msg action power-on-monitors' before-sleep 'swaylock -f'"
-// spawn-at-startup "waybar"
-// spawn-at-startup "mako"
 spawn-sh-at-startup "wl-clip-persist --clipboard regular"
 spawn-sh-at-startup "wl-paste --watch cliphist store"
 spawn-at-startup "vicinae" "server"
 spawn-at-startup "kdeconnect-indicator"
-// spawn-at-startup "blueman-applet"
 // spawn-sh-at-startup "~/Scripts/set-wallpaper random"
 // spawn-sh-at-startup "swaybg -i $HOME/Pictures/Wallpapers/others/a_sculpture_of_a_man_with_a_face_on_his_head.png -m fill"
-// spawn-at-startup "noctalia"
 spawn-at-startup "/home/vyrx/testing/obar/obar"
 // spawn-sh-at-startup "$HOME/Scripts/battery-monitor"
 
@@ -164,31 +160,6 @@ animations {
 // ╭───────────────────────────────────────────────────────────────────────╮
 // │ LAYER RULES                                                           │
 // ╰───────────────────────────────────────────────────────────────────────╯
-
-// Blur behind waybar
-// layer-rule {
-//     match namespace="waybar"
-//     background-effect {
-//         blur true
-//         xray false
-//     }
-// }
-
-// Waybar shadow & rounded corners
-// layer-rule {
-//     match namespace="waybar"
-//     match at-startup=true
-//     opacity 0.90
-//
-//     shadow {
-//         on
-//         softness 10
-//         spread 5
-//         offset x=0 y=5
-//     }
-//
-//     geometry-corner-radius 10
-// }
 
 // Fuzzel blur & transparency
 layer-rule {
@@ -321,7 +292,6 @@ window-rule {
     match app-id="Hello"
     match app-id="xdg-desktop-portal-gtk"
     match app-id="system-config-printer"
-    match app-id="ghostty_journalctl"
     match title=r#".*Extension.*Bitwarden.*"#
     match app-id="pavucontrol"
     match app-id="org.xfce.Thunar"
@@ -340,14 +310,6 @@ window-rule {
     open-maximized false
     default-column-width { fixed 760; }
     default-window-height { fixed 620; }
-}
-
-// Noctalia settings window
-window-rule {
-    match app-id="dev.noctalia.Noctalia"
-    open-floating true
-    default-column-width { fixed 1080; }
-    default-window-height { fixed 920; }
 }
 
 // Floating terminal apps
@@ -423,7 +385,6 @@ binds {
 
     // ─── Core Applications ───
     Mod+Return                          hotkey-overlay-title="Terminal" { spawn "foot"; }
-    // Mod+Space                           repeat=false hotkey-overlay-title="App Launcher" { spawn "fuzzel"; }
     Mod+B                               hotkey-overlay-title="Brave Origin" { spawn "brave-origin"; }
     Mod+Shift+B                         hotkey-overlay-title="Brave Origin (Private)" { spawn "brave-origin" "--incognito"; }
     Mod+E                               hotkey-overlay-title="Thunar" { spawn "thunar"; }
@@ -464,20 +425,15 @@ binds {
     Mod+X                               hotkey-overlay-title="X" { spawn-sh "~/Scripts/launch-webapp https://x.com"; }
     Mod+Backslash                       hotkey-overlay-title="DevHints" { spawn-sh "~/Scripts/launch-webapp https://devhints.io"; }
     Mod+Shift+I                         hotkey-overlay-title="Remove Webapps" { spawn-sh "foot --title='webapp-list' -e ~/Scripts/webapp-remove"; }
-    Mod+I                               hotkey-overlay-title="Caffeine Toggle" { spawn-sh "noctalia msg caffeine-toggle"; }
 
     // ─── Desktop & Theme ───
     Ctrl+Alt+Space                      hotkey-overlay-title="Random Wallpaper" { spawn-sh "/home/vyrx/testing/obar/obar --wall random"; }
     Mod+Ctrl+Shift+Space                hotkey-overlay-title="Choose Wallpaper" { spawn-sh "/home/vyrx/testing/obar/obar --wall"; }
     Mod+Alt+Right                       hotkey-overlay-title="Next Wallpaper" { spawn-sh "/home/vyrx/testing/obar/obar --wall next"; }
     Mod+Alt+Left                        hotkey-overlay-title="Previous Wallpaper" { spawn-sh "/home/vyrx/testing/obar/obar --wall prev"; }
-    Mod+Alt+T                           hotkey-overlay-title="Toggle Theme (Dark/Light)" { spawn-sh "noctalia msg theme-mode-toggle"; }
 
     // ─── Utilities ───
-    // Alt+comma                           hotkey-overlay-title="Clipboard History" { spawn-sh "cliphist list | fuzzel --dmenu | cliphist decode | wl-copy"; }
-    // Alt+period                          hotkey-overlay-title="Emoji Picker" { spawn-sh "~/Scripts/fuzzel-emoji copy"; }
     Mod+Backspace                       hotkey-overlay-title="Terminal Transparency" { spawn-sh "~/Scripts/toggle-terminal-transparency"; }
-    // Mod+Shift+Space                     hotkey-overlay-title="Toggle Waybar" { spawn-sh "~/Scripts/toggle-waybar"; }
     Mod+SHIFT+M                         hotkey-overlay-title="Online Music" { spawn-sh "~/Scripts/beats"; }
     Mod+Shift+Backspace                 hotkey-overlay-title="Mirror Phone" { spawn-sh "~/Scripts/run-scrcpy mirror"; }
     Mod+Ctrl+Backspace                  hotkey-overlay-title="Phone Webcam" { spawn-sh "~/Scripts/run-scrcpy webcam"; }
@@ -489,11 +445,8 @@ binds {
     // ─── System & Notifications ───
     Mod+Shift+Space                     hotkey-overlay-title="Toggle Status Bar" { spawn-sh "/home/vyrx/testing/obar/obar --bar toggle"; }
     Mod+Ctrl+O                          repeat=false hotkey-overlay-title="Switch Status Bar / Pill" { spawn-sh "~/Scripts/oswitch"; }
-    Mod+Period                          hotkey-overlay-title="Control Center" { spawn-sh "noctalia msg panel-toggle control-center"; }
-    Mod+Comma                           hotkey-overlay-title="System Panel" { spawn-sh "noctalia msg panel-toggle control-center system"; }
     Mod+N                               hotkey-overlay-title="Notification History" { spawn-sh "/home/vyrx/testing/obar/obar --notify history"; }
     Mod+Ctrl+N                          hotkey-overlay-title="Toggle Do Not Disturb" { spawn-sh "/home/vyrx/testing/obar/obar --notify dnd"; }
-    Mod+Shift+W                         hotkey-overlay-title="Weather" { spawn-sh "noctalia msg panel-toggle control-center weather"; }
     Mod+Shift+N                         hotkey-overlay-title="Dismiss All Notifications" { spawn-sh "/home/vyrx/testing/obar/obar --notify dismiss-all"; }
 
     // ─── Screenshots & Recording ───
@@ -507,7 +460,6 @@ binds {
 
     // ─── Session & Power ───
     Mod+ALT+L                           hotkey-overlay-title="Lock Screen" { spawn-sh "swaylock"; }
-    // Mod+Escape                          hotkey-overlay-title="Power Menu" { spawn-sh "~/Scripts/powermenu"; }
     CTRL+ALT+Delete                     { quit; }
 
     // ─── Monitor Controls ───

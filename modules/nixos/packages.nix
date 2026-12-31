@@ -18,9 +18,8 @@
     glib # gsettings CLI for sway dconf theming
     bibata-cursors
     adwaita-icon-theme
-    noctalia
     vicinae
-    pamixer # waybar volume right-click uses it
+    pamixer
     wtype # fuzzel-emoji script types into the focused window
 
     # ── Terminal & Shell ─────────────────────────────────────────────────
@@ -46,7 +45,6 @@
     zed-editor
     nixd
     alejandra
-    code-cursor
 
     # ── AI Agents & Assistants ───────────────────────────────────────────
     opencode

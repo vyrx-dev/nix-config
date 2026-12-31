@@ -47,7 +47,6 @@
       rip = ''yt-dlp -x --audio-format="mp3"'';
       stars = "gh repo list vyrx-dev --limit 1000 --json stargazerCount | jq '[.[].stargazerCount] | add'";
       # Expose new files to the flake without staging their contents.
-      # update-nix rewrites flake.lock, which is what the waybar update badge shows.
       rebuild-nix = "git -C /etc/nixos add -N . && nh os switch";
       update-nix = "git -C /etc/nixos add -N . && nh os switch --update";
     };

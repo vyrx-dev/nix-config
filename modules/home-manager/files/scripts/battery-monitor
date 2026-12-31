@@ -49,6 +49,17 @@ clear_notifications() {
 	rm -f /tmp/battery-notified-*
 }
 
+lock_screen() {
+	if command -v lock-screen >/dev/null 2>&1 && lock-screen; then
+		return 0
+	fi
+	if command -v swaylock >/dev/null 2>&1; then
+		swaylock -f
+		return $?
+	fi
+	return 1
+}
+
 lock_and_suspend() {
 	local i=$LOCK_TIMEOUT
 	while [[ $i -gt 0 ]]; do
@@ -56,7 +67,7 @@ lock_and_suspend() {
 		sleep 1
 		((i--))
 	done
-	swaylock -f
+	lock_screen || return 1
 	systemctl suspend
 }
 
@@ -74,8 +85,9 @@ while true; do
 		done
 
 		if [[ $percentage -le $LOCK_LEVEL ]] && ! is_notified "lock"; then
-			lock_and_suspend
-			mark_notified "lock"
+			if lock_and_suspend; then
+				mark_notified "lock"
+			fi
 		fi
 	fi
 

@@ -29,6 +29,11 @@ environment {
 }
 
 
+switch-events {
+    lid-close { spawn "lock-screen"; }
+}
+
+
 // INPUT
 
 input {
@@ -73,7 +78,7 @@ output "HDMI-A-1" {
 
 spawn-sh-at-startup "while ! busctl --user status org.gnome.Mutter.ScreenCast >/dev/null 2>&1; do sleep 0.2; done; pkill -f xdg-desktop-portal-gnome"
 
-spawn-sh-at-startup "swayidle -w timeout 300 'swaylock -f' timeout 600 'niri msg action power-off-monitors' resume 'niri msg action power-on-monitors' before-sleep 'swaylock -f'"
+spawn-sh-at-startup "swayidle -w timeout 300 'lock-screen' timeout 600 'niri msg action power-off-monitors' resume 'niri msg action power-on-monitors' lock 'lock-screen' before-sleep 'lock-screen'"
 spawn-sh-at-startup "wl-clip-persist --clipboard regular"
 spawn-at-startup "vicinae" "server"
 spawn-at-startup "kdeconnect-indicator"
@@ -367,7 +372,7 @@ binds {
     Alt+G                               hotkey-overlay-title="gh-dash" { spawn-sh "foot --title='gh-dash' -e gh-dash"; }
     Alt+W                               hotkey-overlay-title="WiFi" { spawn-sh "foot --title='wifitui' -e wifitui"; }
     Alt+B                               hotkey-overlay-title="Books" { spawn "foliate"; }
-    Alt+L                               hotkey-overlay-title="Suspend & Lock" { spawn-sh "systemctl suspend && swaylock"; }
+    Alt+L                               hotkey-overlay-title="Suspend & Lock" { spawn-sh "lock-screen && systemctl suspend"; }
 
     // ─── Web Applications ───
     Mod+A                               hotkey-overlay-title="ChatGPT" { spawn-sh "~/Scripts/launch-webapp https://chatgpt.com"; }
@@ -416,7 +421,7 @@ binds {
     Mod+Alt+R                           hotkey-overlay-title="Record Screen (Region)" { spawn-sh "~/Scripts/screenrecord --with-desktop-audio --region"; }
 
     // ─── Session & Power ───
-    Mod+ALT+L                           hotkey-overlay-title="Lock Screen" { spawn-sh "swaylock"; }
+    Mod+ALT+L                           hotkey-overlay-title="Lock Screen" { spawn "lock-screen"; }
     CTRL+ALT+Delete                     { quit; }
 
     // ─── Monitor Controls ───

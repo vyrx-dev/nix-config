@@ -2,6 +2,8 @@
   # Wayland-only; the nvidia videoDrivers set in graphics.nix still apply.
   services.xserver.enable = false;
 
+  programs.dconf.enable = true;
+
   xdg.portal = {
     enable = true;
 

@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Toggle an output between its normal refresh rate and 60 Hz for recording.
+# Defaults to the focused output.
+# Usage: record-mode [toggle|record|normal|status] [output]
+
+set -euo pipefail
+
+action=${1:-toggle}
+output=${2:-${RECORD_MODE_OUTPUT:-}}
+[[ -n $output ]] || output=$(niri msg --json focused-output | jq -r '.name // empty')
+output=${output:-eDP-1}
+
+outputs=$(niri msg --json outputs)
+jq_out() { jq -r --arg out "$output" "$@" <<<"$outputs"; }
+
+# Same resolution as the display's preferred mode.
+modes() {
+  jq -r --arg out "$output" '.[$out].modes as $m
+    | ($m[] | select(.is_preferred)) as $p
+    | $m | to_entries
+    | map(select(.value.width == $p.width and .value.height == $p.height))' <<<"$outputs"
+}
+
+normal=$(modes | jq -r 'max_by(.value.refresh_rate).key')
+record=$(modes | jq -r 'def abs: if . < 0 then -. else . end;
+  min_by((.value.refresh_rate - 60000) | abs) | .key')
+
+current=$(jq_out '.[$out].current_mode')
+current_hz=$(jq_out '.[$out].modes[.[$out].current_mode].refresh_rate')
+record_hz=$(jq_out --argjson i "$record" '.[$out].modes[$i].refresh_rate')
+
+case "$action" in
+  status) ;;
+  record|60) current=$record ;;
+  normal|144) current=$normal ;;
+  toggle) [[ $current_hz == "$record_hz" ]] && current=$normal || current=$record ;;
+  *) echo "usage: record-mode [toggle|record|normal|status] [output]" >&2; exit 2 ;;
+esac
+
+read -r w h r < <(jq_out --argjson i "$current" '.[$out].modes[$i] | "\(.width) \(.height) \(.refresh_rate)"')
+hz=$(printf '%d.%03d' $((r / 1000)) $((r % 1000)))
+
+if [[ $action == status ]]; then
+  echo "$output $hz Hz"
+  exit 0
+fi
+
+niri msg output "$output" mode "${w}x${h}@${hz}" >/dev/null
+notify-send -a Display "$output $hz Hz" -t 1500 >/dev/null 2>&1 || true

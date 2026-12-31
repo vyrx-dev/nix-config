@@ -11,6 +11,7 @@
     ./kitty.nix
     ./foot.nix
     ./fuzzel.nix
+    ./browsers.nix
     ./starship.nix
     # ./ghostty.nix
     ./fish.nix
@@ -24,11 +25,11 @@
     ./polkit.nix
     ./blueman.nix
     ./ai-usagebar.nix
-    ./voxtype.nix
     ./toofan.nix
     ./gh-notify.nix
     ./herdr.nix
     ./nh.nix
     ./scripts.nix
+    ./easyeffects.nix
   ];
 }

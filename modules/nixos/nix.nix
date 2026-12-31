@@ -8,6 +8,7 @@
       libGL
       fontconfig
       libx11
+      libxcb
       libxcursor
       libxrandr
       libxi
@@ -22,6 +23,8 @@
       experimental-features = ["nix-command" "flakes"];
       trusted-users = ["root" "vyrx"];
       auto-optimise-store = true;
+      extra-substituters = ["https://noctalia.cachix.org"];
+      extra-trusted-public-keys = ["noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="];
     };
     # Generation cleanup is handled by nh clean (weekly, keeps 3 generations).
   };

@@ -8,11 +8,17 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    spicetify-nix.url = "github:Gerg-L/spicetify-nix";
+    openscreen = {
+      url = "git+https://github.com/getopenscreen/openscreen";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    spicetify-nix = {
+      url = "github:Gerg-L/spicetify-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # Own nixpkgs: rebuilds only when this input updates.
     ai-usagebar.url = "github:akitaonrails/ai-usagebar";
-    voxtype.url = "github:peteonrails/voxtype";
-    herdr.url = "github:herdrdev/herdr-nix";
-    codex-desktop-linux.url = "github:ilysenko/codex-desktop-linux";
     toofan = {
       url = "github:vyrx-dev/toofan";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -20,6 +26,12 @@
 
     sops-nix = {
       url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # Firefox-based backup browser; not packaged in nixpkgs.
+    zen-browser = {
+      url = "github:0xc000022070/zen-browser-flake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -30,8 +42,6 @@
     home-manager,
     spicetify-nix,
     ai-usagebar,
-    voxtype,
-    codex-desktop-linux,
     sops-nix,
     ...
   } @ inputs: {
@@ -47,9 +57,6 @@
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
           home-manager.extraSpecialArgs = {inherit inputs;};
-          home-manager.sharedModules = [
-            voxtype.homeManagerModules.default
-          ];
           home-manager.backupFileExtension = "backup";
           home-manager.users.vyrx = import ./home/vyrx;
         }

@@ -1,10 +1,28 @@
-# ChatGPT desktop for Linux, which also carries the Codex desktop UI.
-# nixpkgs' `chatgpt` and `chatgpt-classic` are Darwin-only, so this comes from
-# the ilysenko/codex-desktop-linux flake instead. The menu entry is "ChatGPT
-# Community" and the command is `codex-desktop`. It has no mutable updater, so
-# bump the flake input to update it.
-{inputs, ...}: {
-  imports = [inputs.codex-desktop-linux.nixosModules.default];
+# Official OpenAI ChatGPT/Codex desktop app (command: `chatgpt`).
+{pkgs, lib, ...}:
+let
+  # Pin a stable app-id and expose the icon to icon-theme launchers.
+  chatgpt = pkgs.chatgpt.overrideAttrs (old: {
+    passthru =
+      old.passthru
+      // {
+        launcher = pkgs.writeShellApplication {
+          name = "chatgpt-launcher";
+          text = ''
+            exec ${lib.getExe old.passthru.launcher} --class=chatgpt "$@"
+          '';
+        };
+      };
 
-  programs.codexDesktopLinux.enable = true;
+    postInstall =
+      (old.postInstall or "")
+      + ''
+        for size in 256x256 512x512 1024x1024; do
+          install -Dm644 $out/share/pixmaps/chatgpt.png $out/share/icons/hicolor/$size/apps/chatgpt.png
+        done
+        echo 'StartupWMClass=chatgpt' >> $out/share/applications/chatgpt.desktop
+      '';
+  });
+in {
+  environment.systemPackages = [chatgpt];
 }

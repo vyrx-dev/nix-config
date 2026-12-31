@@ -6,6 +6,14 @@
   # Prevent accidental hard-shutdown on power button press
   services.logind.settings.Login.HandlePowerKey = "ignore";
 
+  # Autologin skips pam_authenticate(); unlock the keyring with the LUKS passphrase instead.
+  security.pam.services.greetd.rules.session.fde_boot_pw = {
+    control = "optional";
+    modulePath = "${pkgs.pam_fde_boot_pw}/lib/security/pam_fde_boot_pw.so";
+    settings.inject_for = "gkr";
+    order = config.security.pam.services.greetd.rules.session.login.order - 100;
+  };
+
   services.greetd = {
     enable = true;
     settings = {

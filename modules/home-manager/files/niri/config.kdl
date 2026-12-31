@@ -72,7 +72,9 @@ output "eDP-1" {
 output "HDMI-A-1" {
     mode "1920x1080@100.000"
     scale 1
-    // transform "90"
+    // Portrait monitor: its right edge is at the bottom.
+    transform "90"
+    // Right of the laptop (eDP-1 is 1920 wide), top edges aligned.
     position x=1920 y=0
 }
 
@@ -88,6 +90,7 @@ spawn-sh-at-startup "swayidle -w timeout 300 'swaylock -f' timeout 600 'niri msg
 // spawn-at-startup "mako"
 spawn-sh-at-startup "wl-clip-persist --clipboard regular"
 spawn-sh-at-startup "wl-paste --watch cliphist store"
+spawn-at-startup "vicinae" "server"
 spawn-at-startup "kdeconnect-indicator"
 // spawn-at-startup "blueman-applet"
 // spawn-sh-at-startup "~/Scripts/set-wallpaper random"
@@ -251,6 +254,20 @@ window-rule {
     }
 }
 
+// OpenScreen's windows (main UI, recording HUD, countdown bubble, floating
+// camera preview) are transparent Wayland surfaces that paint only a small
+// bar/bubble. With the global rule, niri blurred the whole empty surface,
+// which showed up as a big milky slab behind every popup. Force them opaque
+// so only what the app actually draws is visible.
+window-rule {
+    match app-id=r#"^openscreen$"#
+    opacity 1.0
+    background-effect {
+        blur false
+        xray false
+    }
+}
+
 // ChatGPT/Codex desktop: opaque, no blur (app-id scoped).
 window-rule {
     match app-id=r#"(?i)^(chatgpt|chatgpt-desktop|codex-desktop)$"#
@@ -278,7 +295,6 @@ window-rule {
     match app-id="code"
     match app-id="vesktop"
     match app-id="thunar"
-    match app-id="org.gnome.Nautilus"
     match app-id="zathura"
     match app-id="obsidian"
     match app-id="obs-studio"
@@ -400,16 +416,21 @@ window-rule {
 
 
 binds {
+    Mod+Space                           repeat=false hotkey-overlay-title="App Launcher" { spawn "vicinae" "toggle"; }
+    Alt+comma                           hotkey-overlay-title="Clipboard History" { spawn "vicinae" "vicinae://launch/clipboard/history?toggle=true"; }
+    Alt+period                          hotkey-overlay-title="Emoji Picker" { spawn "vicinae" "vicinae://launch/core/search-emojis?toggle=true"; }
+    Mod+Escape                          hotkey-overlay-title="Power Menu" { spawn "vicinae" "vicinae://launch/power?toggle=true"; }
+
     // ─── Core Applications ───
     Mod+Return                          hotkey-overlay-title="Terminal" { spawn "foot"; }
-    Mod+Space                           repeat=false hotkey-overlay-title="App Launcher" { spawn "fuzzel"; }
-    Mod+B                               hotkey-overlay-title="Brave Browser" { spawn "brave"; }
-    Mod+Shift+B                         hotkey-overlay-title="Brave (Private)" { spawn "brave" "--incognito"; }
-    Mod+E                               hotkey-overlay-title="Nautilus" { spawn "nautilus"; }
+    // Mod+Space                           repeat=false hotkey-overlay-title="App Launcher" { spawn "fuzzel"; }
+    Mod+B                               hotkey-overlay-title="Brave Origin" { spawn "brave-origin"; }
+    Mod+Shift+B                         hotkey-overlay-title="Brave Origin (Private)" { spawn "brave-origin" "--incognito"; }
+    Mod+E                               hotkey-overlay-title="Thunar" { spawn "thunar"; }
     Mod+Shift+O                         hotkey-overlay-title="Obsidian" { spawn "obsidian"; }
     Alt+O                               hotkey-overlay-title="OpenCode Desktop" { spawn "opencode-desktop"; }
     Mod+C                               hotkey-overlay-title="Zed Editor" { spawn "zeditor"; }
-    Mod+Shift+D                         hotkey-overlay-title="Discord" { spawn "vesktop"; }
+    Mod+D                               hotkey-overlay-title="Discord" { spawn "vesktop"; }
     Mod+Alt+C                           hotkey-overlay-title="Phone Cam (toggle)" { spawn "phonecam"; }
     Mod+Alt+F                           hotkey-overlay-title="Phone Cam (front)" { spawn "phonecam" "front"; }
     Mod+M                               hotkey-overlay-title="Spotify" { spawn "spotify"; }
@@ -438,7 +459,7 @@ binds {
     Alt+C                               hotkey-overlay-title="Google Calendar" { spawn-sh "~/Scripts/launch-webapp https://calendar.google.com"; }
     Mod+Y                               hotkey-overlay-title="YouTube" { spawn-sh "~/Scripts/launch-webapp https://youtube.com"; }
     Mod+G                               hotkey-overlay-title="GitHub" { spawn-sh "~/Scripts/launch-webapp https://github.com/feed"; }
-    Mod+Shift+G                         hotkey-overlay-title="GitHub" { spawn-sh "~/Scripts/launch-webapp https://mail.google.com"; }
+    Mod+Shift+G                         hotkey-overlay-title="Gmail" { spawn-sh "~/Scripts/launch-webapp https://mail.google.com"; }
     Mod+W                               hotkey-overlay-title="WhatsApp" { spawn-sh "~/Scripts/launch-webapp https://web.whatsapp.com"; }
     Mod+X                               hotkey-overlay-title="X" { spawn-sh "~/Scripts/launch-webapp https://x.com"; }
     Mod+Backslash                       hotkey-overlay-title="DevHints" { spawn-sh "~/Scripts/launch-webapp https://devhints.io"; }
@@ -453,8 +474,8 @@ binds {
     Mod+Alt+T                           hotkey-overlay-title="Toggle Theme (Dark/Light)" { spawn-sh "noctalia msg theme-mode-toggle"; }
 
     // ─── Utilities ───
-    Alt+comma                           hotkey-overlay-title="Clipboard History" { spawn-sh "cliphist list | fuzzel --dmenu | cliphist decode | wl-copy"; }
-    Alt+period                          hotkey-overlay-title="Emoji Picker" { spawn-sh "~/Scripts/fuzzel-emoji copy"; }
+    // Alt+comma                           hotkey-overlay-title="Clipboard History" { spawn-sh "cliphist list | fuzzel --dmenu | cliphist decode | wl-copy"; }
+    // Alt+period                          hotkey-overlay-title="Emoji Picker" { spawn-sh "~/Scripts/fuzzel-emoji copy"; }
     Mod+Backspace                       hotkey-overlay-title="Terminal Transparency" { spawn-sh "~/Scripts/toggle-terminal-transparency"; }
     // Mod+Shift+Space                     hotkey-overlay-title="Toggle Waybar" { spawn-sh "~/Scripts/toggle-waybar"; }
     Mod+SHIFT+M                         hotkey-overlay-title="Online Music" { spawn-sh "~/Scripts/beats"; }
@@ -467,6 +488,7 @@ binds {
 
     // ─── System & Notifications ───
     Mod+Shift+Space                     hotkey-overlay-title="Toggle Status Bar" { spawn-sh "/home/vyrx/testing/obar/obar --bar toggle"; }
+    Mod+Ctrl+O                          repeat=false hotkey-overlay-title="Switch Status Bar / Pill" { spawn-sh "~/Scripts/oswitch"; }
     Mod+Period                          hotkey-overlay-title="Control Center" { spawn-sh "noctalia msg panel-toggle control-center"; }
     Mod+Comma                           hotkey-overlay-title="System Panel" { spawn-sh "noctalia msg panel-toggle control-center system"; }
     Mod+N                               hotkey-overlay-title="Notification History" { spawn-sh "/home/vyrx/testing/obar/obar --notify history"; }
@@ -478,23 +500,25 @@ binds {
     Mod+P                               hotkey-overlay-title="Screenshot" { spawn-sh "~/Scripts/screenshot"; }
     Mod+Shift+P                         hotkey-overlay-title="Screenshot (Fullscreen)" { spawn-sh "~/Scripts/screenshot fullscreen"; }
     Alt+P                               hotkey-overlay-title="Color Picker" { spawn-sh "hyprpicker -a"; }
+    Mod+Alt+O                           hotkey-overlay-title="Toggle Recording Mode (60/144 Hz)" { spawn-sh "~/Scripts/record-mode"; }
     Mod+R                               hotkey-overlay-title="Record Screen (Desktop Audio)" { spawn-sh "~/Scripts/screenrecord --with-desktop-audio"; }
     Mod+Shift+R                         hotkey-overlay-title="Record Screen (Microphone)" { spawn-sh "~/Scripts/screenrecord --with-microphone-audio"; }
     Mod+Alt+R                           hotkey-overlay-title="Record Screen (Region)" { spawn-sh "~/Scripts/screenrecord --with-desktop-audio --region"; }
 
     // ─── Session & Power ───
     Mod+ALT+L                           hotkey-overlay-title="Lock Screen" { spawn-sh "swaylock"; }
-    Mod+Escape                          hotkey-overlay-title="Power Menu" { spawn-sh "~/Scripts/powermenu"; }
+    // Mod+Escape                          hotkey-overlay-title="Power Menu" { spawn-sh "~/Scripts/powermenu"; }
     CTRL+ALT+Delete                     { quit; }
 
     // ─── Monitor Controls ───
-    Ctrl+Shift+1                        hotkey-overlay-title="Toggle Laptop Monitor" { spawn-sh "$HOME/Scripts/toggle-output eDP-1"; }
-    Ctrl+Shift+2                        hotkey-overlay-title="Toggle External Monitor" { spawn-sh "$HOME/Scripts/toggle-output HDMI-A-1"; }
+    Ctrl+Shift+1                        repeat=false hotkey-overlay-title="Toggle Laptop Monitor" { spawn-sh "$HOME/Scripts/toggle-output eDP-1"; }
+    Ctrl+Shift+2                        repeat=false hotkey-overlay-title="Toggle External Monitor" { spawn-sh "$HOME/Scripts/toggle-output HDMI-A-1"; }
+    Mod+Ctrl+Shift+Right                hotkey-overlay-title="External Monitor: Landscape" { spawn-sh "niri msg output HDMI-A-1 transform normal"; }
+    Mod+Ctrl+Shift+Up                   hotkey-overlay-title="External Monitor: Portrait" { spawn-sh "niri msg output HDMI-A-1 transform 90"; }
 
 
 
     // ─── Audio Controls ───
-    Mod+D                               repeat=false hotkey-overlay-title="Push-to-Talk (VOX)" { spawn "voxtype" "record" "toggle"; }
     XF86AudioRaiseVolume                allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "0.1+"; }
     XF86AudioLowerVolume                allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "0.1-"; }
     XF86AudioMute                       allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
@@ -511,8 +535,8 @@ binds {
     XF86MonBrightnessDown               allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "10%-"; }
     Mod+Alt+XF86AudioRaiseVolume        allow-when-locked=true hotkey-overlay-title="Brightness Up" { spawn "brightnessctl" "--class=backlight" "set" "+10%"; }
     Mod+Alt+XF86AudioLowerVolume        allow-when-locked=true hotkey-overlay-title="Brightness Down" { spawn "brightnessctl" "--class=backlight" "set" "10%-"; }
-    Mod+XF86AudioRaiseVolume            allow-when-locked=true hotkey-overlay-title="External Brightness Up" { spawn-sh "ddcutil setvcp 10 + 10"; }
-    Mod+XF86AudioLowerVolume            allow-when-locked=true hotkey-overlay-title="External Brightness Down" { spawn-sh "ddcutil setvcp 10 - 10"; }
+    Mod+XF86AudioRaiseVolume            allow-when-locked=true hotkey-overlay-title="External Brightness Up" { spawn-sh "ddcutil setvcp 10 + 10 && ddcutil -t getvcp 10 | awk '$1 == \"VCP\" && $2 == \"10\" && $3 == \"C\" && $5 > 0 {print int(100 * $4 / $5 + 0.5)}' | xargs -r /home/vyrx/testing/obar/obar --osd brightness"; }
+    Mod+XF86AudioLowerVolume            allow-when-locked=true hotkey-overlay-title="External Brightness Down" { spawn-sh "ddcutil setvcp 10 - 10 && ddcutil -t getvcp 10 | awk '$1 == \"VCP\" && $2 == \"10\" && $3 == \"C\" && $5 > 0 {print int(100 * $4 / $5 + 0.5)}' | xargs -r /home/vyrx/testing/obar/obar --osd brightness"; }
 
     // ─── Window Management ───
     Mod+Q                               { close-window; }

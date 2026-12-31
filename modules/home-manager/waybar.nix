@@ -19,7 +19,7 @@
       ];
       modules-center = ["mpris"];
       modules-right = [
-        # "group/tray-drawer"
+        "group/tray-drawer"
         "custom/screenrecording-indicator"
         "custom/last-updated"
         "cpu"
@@ -30,7 +30,7 @@
         "pulseaudio"
         "battery"
         "clock"
-        "tray"
+        # "tray"
       ];
 
       "custom/screenrecording-indicator" = {

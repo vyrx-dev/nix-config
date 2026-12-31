@@ -17,8 +17,9 @@ exec systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP PAT
 
 exec kanshi
 exec_always kanshictl reload
-exec waybar
-exec mako
+# exec waybar
+# exec mako
+exec /home/vyrx/testing/obar/obar
 exec kdeconnect-indicator
 exec blueman-applet
 exec wl-clip-persist --clipboard regular
@@ -136,8 +137,8 @@ for_window [title="yazi"] floating enable, resize set width 1100 height 700, mov
 # ─── Core Applications ───
 bindsym $mod+Return                          exec $term
 bindsym $mod+Space                           exec $menu
-bindsym $mod+b                               exec brave
-bindsym $mod+Shift+b                         exec brave --incognito
+bindsym $mod+b                               exec brave-origin
+bindsym $mod+Shift+b                         exec brave-origin --incognito
 bindsym $mod+e                               exec thunar
 bindsym $mod+c                               exec zeditor  
 bindsym $mod+o                               exec obsidian
@@ -183,9 +184,14 @@ bindsym $mod+Shift+M                         exec ~/Scripts/beats
 bindsym $mod+Alt+Space                       exec ~/Scripts/game-menu
 
 # ─── Notifications ───
-bindsym $mod+Shift+n                         exec makoctl dismiss -a
-bindsym $mod+n                               exec makoctl restore
-bindsym $mod+Ctrl+n                          exec makoctl mode -t do-not-disturb
+# bindsym $mod+Shift+n                         exec makoctl dismiss -a
+# bindsym $mod+n                               exec makoctl restore
+# bindsym $mod+Ctrl+n                          exec makoctl mode -t do-not-disturb
+
+# ─── Notifications (obar) ───
+bindsym $mod+n                               exec /home/vyrx/testing/obar/obar --notify history
+bindsym $mod+Ctrl+n                          exec /home/vyrx/testing/obar/obar --notify dnd
+bindsym $mod+Shift+n                         exec /home/vyrx/testing/obar/obar --notify dismiss-all
 
 # ─── Screen Recording ───
 bindsym $mod+R                               exec ~/Scripts/screenrecord --with-desktop-audio
@@ -198,8 +204,12 @@ bindsym $mod+Shift+P                         exec ~/Scripts/screenshot fullscree
 bindsym Alt+P                                exec hyprpicker -a
 
 # ─── Bar ───
-bindsym $mod+Shift+Space exec ~/Scripts/toggle-waybar
+# bindsym $mod+Shift+Space exec ~/Scripts/toggle-waybar
 # bindsym $mod+Shift+Space                     bar mode toggle
+
+# ─── Bar (obar) ───
+bindsym $mod+Shift+Space                     exec /home/vyrx/testing/obar/obar --bar toggle
+bindsym $mod+Ctrl+o                          exec ~/Scripts/oswitch
 
 
 # ─── Mobile ───
@@ -212,8 +222,14 @@ bindsym $mod+BackSpace                       exec ~/Scripts/toggle-terminal-tran
 bindsym $mod+Alt+n                           exec ~/Scripts/toggle-wlsunset
 
 # ─── Wallpaper ───
-bindsym Ctrl+Alt+Space                       exec ~/Scripts/set-wallpaper random
-bindsym $mod+Ctrl+Shift+Space                exec ~/Scripts/set-wallpaper choose
+# bindsym Ctrl+Alt+Space                       exec ~/Scripts/set-wallpaper random
+# bindsym $mod+Ctrl+Shift+Space                exec ~/Scripts/set-wallpaper choose
+
+# ─── Wallpaper (obar) ───
+bindsym Ctrl+Alt+Space                       exec /home/vyrx/testing/obar/obar --wall random
+bindsym $mod+Ctrl+Shift+Space                exec /home/vyrx/testing/obar/obar --wall
+bindsym $mod+Alt+Right                       exec /home/vyrx/testing/obar/obar --wall next
+bindsym $mod+Alt+Left                        exec /home/vyrx/testing/obar/obar --wall prev
 
 # ─── Session & Power ───
 bindsym $mod+Alt+l                           exec swaylock
@@ -242,8 +258,12 @@ bindsym $mod+Alt+XF86AudioRaiseVolume        exec brightnessctl --class=backligh
 bindsym $mod+Alt+XF86AudioLowerVolume        exec brightnessctl --class=backlight set 10%-
 
 # ─── External Monitor Brightness ───
-bindsym $mod+XF86AudioRaiseVolume            exec ddcutil setvcp 10 + 10
-bindsym $mod+XF86AudioLowerVolume            exec ddcutil setvcp 10 - 10
+# bindsym $mod+XF86AudioRaiseVolume            exec ddcutil setvcp 10 + 10
+# bindsym $mod+XF86AudioLowerVolume            exec ddcutil setvcp 10 - 10
+
+# ─── External Monitor Brightness (obar OSD) ───
+bindsym $mod+XF86AudioRaiseVolume            exec ddcutil setvcp 10 + 10 && ddcutil -t getvcp 10 | awk '$1 == "VCP" && $2 == "10" && $3 == "C" && $5 > 0 {print int(100 * $4 / $5 + 0.5)}' | xargs -r /home/vyrx/testing/obar/obar --osd brightness
+bindsym $mod+XF86AudioLowerVolume            exec ddcutil setvcp 10 - 10 && ddcutil -t getvcp 10 | awk '$1 == "VCP" && $2 == "10" && $3 == "C" && $5 > 0 {print int(100 * $4 / $5 + 0.5)}' | xargs -r /home/vyrx/testing/obar/obar --osd brightness
 
 # ─── Media ───
 bindsym $mod+F10                             exec mpc prev

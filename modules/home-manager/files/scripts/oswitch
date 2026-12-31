@@ -1,0 +1,320 @@
+#!/usr/bin/env bash
+# Toggle between obar and opill on the current Wayland display.
+set -euo pipefail
+
+readonly OUTDATED_OBAR_OPILL=/home/vyrx/testing/obar/opill
+
+candidate_paths() {
+    local app=$1 user=${USER:-$(id -un)}
+    printf '%s\n' \
+        "/home/vyrx/testing/$app/$app" \
+        "/home/vyrx/testing/$app/result/bin/$app" \
+        "$HOME/.local/bin/$app" \
+        "$HOME/go/bin/$app" \
+        "$HOME/.nix-profile/bin/$app" \
+        "$HOME/.local/state/nix/profile/bin/$app" \
+        "/etc/profiles/per-user/$user/bin/$app" \
+        "/nix/var/nix/profiles/default/bin/$app" \
+        "/run/current-system/sw/bin/$app"
+    type -aP "$app" 2>/dev/null || true
+}
+
+# GNU stat pads seconds and preserves nanoseconds. Compare as C-locale
+# strings to avoid floating point rounding or integer overflow.
+effective_mtime() {
+    local LC_ALL=C path=$1 real=$2 stamp part link prefix="" hops=0
+    local latest=0000000000.000000000 epoch_end=0000000001.999999999
+    stamp=$(stat -c '%020.9Y' -- "$real") || return 1
+    if [[ $stamp > $epoch_end && $stamp != -* ]]; then
+        printf '%s\n' "$stamp"
+        return
+    fi
+
+    # Store files are epoch-dated. Expand one component at a time so
+    # intermediate profile generations and directory links also count.
+    [[ $path == /* ]] || path=$PWD/$path
+    while [[ -n $path ]]; do
+        part=${path%%/*}
+        if [[ $path == */* ]]; then path=${path#*/}; else path=; fi
+        case $part in
+            ''|.) continue ;;
+            ..) prefix=${prefix%/*}; continue ;;
+        esac
+        if [[ ! -L $prefix/$part ]]; then
+            prefix+=/$part
+            continue
+        fi
+        (( ++hops <= 40 )) || return 1
+        stamp=$(stat -c '%020.9Y' -- "$prefix/$part") || return 1
+        if [[ $stamp != -* && $stamp > $epoch_end && $stamp > $latest ]]; then
+            latest=$stamp
+        fi
+        link=$(readlink -- "$prefix/$part") || return 1
+        [[ $link != /* ]] || prefix=
+        path=$link/$path
+    done
+    printf '%s\n' "$latest"
+}
+
+resolve_latest_bin() {
+    local LC_ALL=C cand real stamp best="" newest=""
+    local -A first=() times=()
+    local -a order=()
+    while IFS= read -r cand; do
+        [[ -f $cand && -x $cand ]] || continue
+        real=$(realpath -- "$cand" 2>/dev/null) || continue
+        [[ $real != "$OUTDATED_OBAR_OPILL" ]] || continue
+        stamp=$(effective_mtime "$cand" "$real") || continue
+        if [[ -z ${first[$real]:-} ]]; then
+            first[$real]=$cand
+            order+=("$real")
+        fi
+        if [[ $stamp > ${times[$real]:-} ]]; then times[$real]=$stamp; fi
+    done < <(candidate_paths "$1")
+
+    for real in "${order[@]}"; do
+        if [[ ${times[$real]} > $newest ]]; then
+            newest=${times[$real]}
+            best=${first[$real]}
+        fi
+    done
+    [[ -n $best ]] || return 1
+    printf '%s\n' "$best"
+}
+
+same_process() {
+    local pid=$1 start=$2 line
+    local -a fields
+    IFS= read -r line 2>/dev/null < "/proc/$pid/stat" || return 1
+    # Strip through the last ')' since comm can contain spaces and ')'.
+    read -ra fields <<< "${line##*) }"
+    [[ ${fields[0]} != Z && ${fields[19]} == "$start" ]]
+}
+
+# Distinguish contention from a missing file or a failed probe.
+lock_held() {
+    [[ -f $1 ]] || return 1
+    local rc=0
+    flock -n -E 42 8 8<"$1" || rc=$?
+    [[ $rc == 42 ]]
+}
+
+owns_lock() {
+    local pid=$1 file=$2 info fd
+    # fdinfo distinguishes a locked file description from a client
+    # that merely opened the same inode.
+    while IFS= read -r info; do
+        fd=/proc/$pid/fd/${info##*/}
+        [[ $fd -ef $file ]] && return 0
+    done < <(grep -lE '^lock:[[:space:]]+[0-9]+: FLOCK +ADVISORY +WRITE ' \
+        /proc/"$pid"/fdinfo/* 2>/dev/null)
+    return 1
+}
+
+# Return 1 for idle, 2 for a busy lock whose owner cannot be verified.
+daemon_identity() {
+    local app=$1 sock=$runtime/$1-$display.sock file pid line comm start
+    local -a fields
+    for file in "$sock.instance" "$sock.lock"; do
+        lock_held "$file" || continue
+        while read -r pid; do
+            IFS= read -r line 2>/dev/null < "/proc/$pid/stat" || continue
+            read -ra fields <<< "${line##*) }"
+            start=${fields[19]}
+            IFS= read -r comm 2>/dev/null < "/proc/$pid/comm" || continue
+            [[ $comm == "$app" && -O /proc/$pid ]] || continue
+            owns_lock "$pid" "$file" || continue
+            same_process "$pid" "$start" || continue
+            printf '%s %s %s\n' "$pid" "$start" "${file##*.}"
+            return 0
+        done < <(pgrep -u "$UID" -x "$app" || true)
+        return 2
+    done
+    return 1
+}
+
+stop_app() {
+    local app=$1 pid start suffix attempt
+    read -r pid start suffix <<< "$2"
+    same_process "$pid" "$start" || return 0
+    owns_lock "$pid" "$runtime/$app-$display.sock.$suffix" || return 1
+    same_process "$pid" "$start" || return 0
+    kill -TERM "$pid" 2>/dev/null || ! same_process "$pid" "$start" || return 1
+    for (( attempt=0; attempt<60; attempt++ )); do
+        same_process "$pid" "$start" || return 0
+        sleep 0.05
+    done
+    same_process "$pid" "$start" || return 0
+    kill -KILL "$pid" 2>/dev/null || ! same_process "$pid" "$start" || return 1
+    for (( attempt=0; attempt<20; attempt++ )); do
+        same_process "$pid" "$start" || return 0
+        sleep 0.05
+    done
+    ! same_process "$pid" "$start"
+}
+
+proc_start() {
+    local pid=$1 line
+    local -a fields
+    IFS= read -r line 2>/dev/null < "/proc/$pid/stat" || return 1
+    read -ra fields <<< "${line##*) }"
+    [[ ${fields[0]} != Z ]] || return 1
+    printf '%s\n' "${fields[19]}"
+}
+
+stop_pid() {
+    local pid=$1 start=$2 attempt
+    same_process "$pid" "$start" || return 0
+    kill -TERM "$pid" 2>/dev/null || ! same_process "$pid" "$start" || return 1
+    for (( attempt=0; attempt<60; attempt++ )); do
+        same_process "$pid" "$start" || return 0
+        sleep 0.05
+    done
+    same_process "$pid" "$start" || return 0
+    kill -KILL "$pid" 2>/dev/null || ! same_process "$pid" "$start" || return 1
+    for (( attempt=0; attempt<20; attempt++ )); do
+        same_process "$pid" "$start" || return 0
+        sleep 0.05
+    done
+    ! same_process "$pid" "$start"
+}
+
+# Terminate a launched process (and any display-lock holder it acquired) before
+# rolling back, so a slow start or failed IPC listener cannot leave two daemons.
+cleanup_failed_launch() {
+    local app=$1 pid=$2 start=$3 ok=1 identity rc=0
+    if identity=$(daemon_identity "$app"); then
+        stop_app "$app" "$identity" || ok=0
+    else
+        rc=$?
+        if (( rc != 1 )); then
+            ok=0
+        fi
+    fi
+    if [[ -n $pid && -n $start ]] && same_process "$pid" "$start"; then
+        stop_pid "$pid" "$start" || ok=0
+    fi
+    (( ok ))
+}
+
+# A stale socket node can survive a crash. Match the listening socket's
+# kernel inode to an open descriptor of the verified lock owner.
+ready() {
+    local app=$1 sock=$2 identity pid start inode
+    [[ -S $sock ]] || return 1
+    inode=$(awk -v path="$sock" '
+        $4 == "00010000" && substr($0, index($0, "/")) == path { print $7; exit }
+    ' /proc/net/unix) || return 1
+    [[ -n $inode ]] || return 1
+    identity=$(daemon_identity "$app") || return 1
+    read -r pid start _ <<< "$identity"
+    grep -Fxq "socket:[$inode]" < <(readlink /proc/"$pid"/fd/* 2>/dev/null) || return 1
+    same_process "$pid" "$start"
+}
+
+# Launch detached while keeping the child PID/starttime so failed startups are
+# cleanly terminated. Returns 0 on ready, 1 on cleaned-up failure, 2 on stuck.
+launch() {
+    local app=$1 bin=$2 sock=$runtime/$1-$display.sock pid start="" attempt
+    set +m
+    if command -v setsid >/dev/null 2>&1; then
+        setsid "$bin" -opacity dim >/dev/null 2>&1 </dev/null 9>&- &
+    else
+        nohup "$bin" -opacity dim >/dev/null 2>&1 </dev/null 9>&- &
+    fi
+    pid=$!
+    start=$(proc_start "$pid") || start=""
+    disown "$pid" 2>/dev/null || true
+
+    for (( attempt=0; attempt<100; attempt++ )); do
+        if ready "$app" "$sock"; then return 0; fi
+        if [[ -z $start ]] || ! same_process "$pid" "$start"; then
+            if ! lock_held "$sock.instance" && ! lock_held "$sock.lock"; then
+                break
+            fi
+        fi
+        sleep 0.05
+    done
+    if ! cleanup_failed_launch "$app" "$pid" "$start"; then
+        return 2
+    fi
+    return 1
+}
+
+resolve_restore_bin() {
+    local app=$1 identity=$2 pid start exe
+    if exe=$(resolve_latest_bin "$app"); then
+        printf '%s\n' "$exe"
+        return 0
+    fi
+    read -r pid start _ <<< "$identity"
+    same_process "$pid" "$start" || return 1
+    exe=$(readlink -f -- "/proc/$pid/exe" 2>/dev/null) || return 1
+    [[ $exe != *" (deleted)" && -f $exe && -x $exe ]] || return 1
+    printf '%s\n' "$exe"
+}
+
+main() {
+    local runtime=${XDG_RUNTIME_DIR:-} display=${WAYLAND_DISPLAY:-}
+    if [[ $runtime != /* || ! -d $runtime || ! -O $runtime ]]; then
+        printf 'oswitch: XDG_RUNTIME_DIR must be an existing absolute directory owned by UID %s\n' "$UID" >&2
+        exit 1
+    fi
+    display=${display##*/}
+    if [[ ! $display =~ ^[a-zA-Z0-9_.-]+$ || $display == . || $display == .. ]]; then
+        printf 'oswitch: WAYLAND_DISPLAY must have a non-empty safe basename\n' >&2
+        exit 1
+    fi
+    local lock=$runtime/oswitch-$display.lock
+    exec 9>>"$lock"
+    if ! flock -w 5 9; then
+        printf 'oswitch: could not acquire lock %s\n' "$lock" >&2
+        exit 1
+    fi
+
+    local app target=opill previous="" restore="" bin identity launch_rc=0
+    local -A running=()
+    for app in obar opill; do
+        if identity=$(daemon_identity "$app"); then
+            running[$app]=$identity
+        elif (( $? != 1 )); then
+            printf 'oswitch: cannot verify %s lock owner on %s\n' "$app" "$display" >&2
+            exit 1
+        fi
+    done
+    if (( ${#running[@]} == 1 )); then
+        previous=${!running[*]}
+        if [[ $previous == opill ]]; then target=obar; fi
+        if ! restore=$(resolve_restore_bin "$previous" "${running[$previous]}"); then
+            printf 'oswitch: cannot resolve restoration executable for %s; refusing to stop it\n' "$previous" >&2
+            exit 1
+        fi
+    fi
+    if ! bin=$(resolve_latest_bin "$target"); then
+        printf 'oswitch: no executable found for %s\n' "$target" >&2
+        exit 1
+    fi
+    for app in "${!running[@]}"; do
+        if ! stop_app "$app" "${running[$app]}"; then
+            printf 'oswitch: failed to stop %s\n' "$app" >&2
+            exit 1
+        fi
+    done
+    launch "$target" "$bin" || launch_rc=$?
+    if (( launch_rc != 0 )); then
+        printf 'oswitch: %s failed to start on %s (%s)\n' "$target" "$display" "$bin" >&2
+        if (( launch_rc == 2 )); then
+            printf 'oswitch: failed to stop unsuccessful %s; skipping restore of %s\n' "$target" "$previous" >&2
+            exit 1
+        fi
+        if [[ -n $restore && -x $restore ]]; then
+            printf 'oswitch: restoring %s\n' "$previous" >&2
+            launch "$previous" "$restore" || printf 'oswitch: failed to restore %s\n' "$previous" >&2
+        fi
+        exit 1
+    fi
+}
+
+if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
+    main "$@"
+fi

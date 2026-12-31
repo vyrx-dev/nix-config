@@ -1,35 +1,22 @@
 #!/usr/bin/env bash
-# Toggle monitor on/off
+# Toggle a monitor on/off at runtime, based on its actual state.
 
 OUTPUT="$1"
-STATE_FILE="/tmp/output-${OUTPUT}.state"
+[ -z "$OUTPUT" ] && { echo "usage: ${0##*/} <output>" >&2; exit 2; }
 
-# Only check actual compositor processes
-if pgrep -x sway >/dev/null; then
-    COMP=sway
-elif pgrep -x niri >/dev/null; then
-    COMP=niri
+if pgrep -x niri >/dev/null; then
+    # An enabled output has a non-null logical geometry; off/absent does not.
+    if niri msg --json outputs | jq -e --arg o "$OUTPUT" '.[$o].logical != null' >/dev/null; then
+        niri msg output "$OUTPUT" off
+    else
+        niri msg output "$OUTPUT" on
+    fi
+elif pgrep -x sway >/dev/null; then
+    if swaymsg -t get_outputs | jq -e --arg o "$OUTPUT" '.[] | select(.name == $o) | .active' >/dev/null; then
+        swaymsg output "$OUTPUT" disable
+    else
+        swaymsg output "$OUTPUT" enable
+    fi
 else
     exit 1
 fi
-
-# Check if currently off
-if [ -f "$STATE_FILE" ]; then
-    rm -f "$STATE_FILE"
-    state=on
-else
-    touch "$STATE_FILE"
-    state=off
-fi
-
-# Apply based on compositor (different syntax!)
-case "$COMP" in
-    niri) niri msg output "$OUTPUT" "$state" ;;
-    sway) 
-        if [ "$state" = on ]; then
-            swaymsg output "$OUTPUT" enable
-        else
-            swaymsg output "$OUTPUT" disable
-        fi
-        ;;
-esac

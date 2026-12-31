@@ -1,5 +1,6 @@
-{pkgs, inputs, ...}: {
+{pkgs, ...}: {
   home.packages = [
-    inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
+    pkgs.herdr
+    pkgs.herdr-desktop
   ];
 }

@@ -54,6 +54,11 @@ in {
     package = pkgs.fprintd.override {libfprint = libfprintFt;};
   };
 
+  services.udev.extraHwdb = ''
+    usb:v2808pA658*
+     ID_AUTOSUSPEND=0
+  '';
+
   services.udev.extraRules = ''
     ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="2808", ATTR{idProduct}=="a658", TEST=="power/control", ATTR{power/control}="on"
   '';

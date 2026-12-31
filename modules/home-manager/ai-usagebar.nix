@@ -49,7 +49,7 @@ in
     # AI Usage Bar
     [antigravity]
     enabled = true
-    agy_binary = "${home}/.gemini/bin/agy"
+    agy_binary = "${pkgs.antigravity-cli}/bin/agy"
     # The running agy no longer publishes the CSRF token the IDE language server
     # needs, so quota is read through the saved Google sign-in instead.
     ide_language_server = false

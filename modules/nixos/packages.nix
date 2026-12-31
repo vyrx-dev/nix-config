@@ -5,6 +5,7 @@
     tree-sitter
     # ── Wayland / Desktop ───────────────────────────────────────────────
     swaybg
+    dux-shell
     xwayland-satellite
     wl-clipboard
     wl-clip-persist
@@ -43,6 +44,7 @@
 
     # ── AI Agents & Assistants ───────────────────────────────────────────
     opencode
+    antigravity-cli
     codex
     t3code
     # greetd auto-login leaves the keyring locked; avoid the libsecret hang.
@@ -79,6 +81,12 @@
     delve
     golangci-lint
     gotools
+    govulncheck
+    gotestsum
+    air
+    graphviz
+    sqlite
+    vhs
     gdb
     ninja
     pkg-config
@@ -165,7 +173,7 @@
     playerctl
     ripgrep
     wget
-    antigravity-ide
+    antigravity-ide # Remove after confirming T3 Code works with antigravity-cli
     wlsunset
     pavucontrol
     easyeffects

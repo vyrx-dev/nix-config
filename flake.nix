@@ -39,6 +39,12 @@
     sops-nix,
     ...
   } @ inputs: {
+    devShells.x86_64-linux.default = let
+      pkgs = nixpkgs.legacyPackages.x86_64-linux;
+    in pkgs.mkShellNoCC {
+      packages = with pkgs; [nixfmt statix deadnix];
+    };
+
     nixosConfigurations."nixos-btw" = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       specialArgs = {inherit inputs;};

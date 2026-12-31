@@ -67,7 +67,7 @@ Eight reference configurations plus community discussion were inspected. Seven w
 
 ### 2.4 Applications, packaging & dev tooling (T3.1–T3.3)
 - [x] **T3.1** `9fada76` `perf(opencode): package official v2.6.7 desktop release and reuse pkgs.opencode` — added official prebuilt `opencode-desktop` v2.6.7 in [opencode-desktop.nix](/etc/nixos/modules/nixos/opencode-desktop.nix); verified zero missing ELF dependencies; sidecar CLI symlinked to `pkgs.opencode`; eliminates the previous **21m50s** source build.
-- [x] **T3.2** `a6ba592` `feat(packages): add antigravity-cli, dux-shell, and Go/TUI dev tools` — added `pkgs.antigravity-cli` (`1.6.2`) and updated [ai-usagebar.nix](/etc/nixos/modules/home-manager/ai-usagebar.nix:52) to use it; kept `antigravity-ide` pending user approval for removal ([packages.nix:176](/etc/nixos/modules/nixos/packages.nix:176)).
+- [x] **T3.2** `a6ba592` `feat(packages): add antigravity-cli, dux-shell, and Go/TUI dev tools` — added `pkgs.antigravity-cli` (`1.6.2`, live-verified running T3 Code ACP) and updated [ai-usagebar.nix](/etc/nixos/modules/home-manager/ai-usagebar.nix:52) to use it; removed `antigravity-ide` after confirming T3 works with Nix `agy`.
 - [x] **T3.3** `a6ba592` — added `pkgs.dux-shell` (`2.2.0`, cached, bundles `dux-qt-runtime`, no autostart and no keybindings; clash with `obar` over `org.freedesktop.Notifications` documented); added 6 Go/TUI tools (`graphviz`, `sqlite`, `vhs`, `govulncheck`, `gotestsum`, `air`; skipped already-installed `hyperfine`/`lazygit`/`jq`); added minimal repo `devShell` ([flake.nix:42](/etc/nixos/flake.nix:42)). Kept all explicitly requested apps: `opencode`, `zed`, `neovim`, `vim`, `kitty`, `foot`, `zathura`, `evince`, `chatgpt`, `openscreen`, `iosevka`, `spicetify` (no duplicate `spotify`).
 
 ### 2.5 Laptop fixes & closure reduction (T4.1–T4.4)
@@ -83,14 +83,15 @@ Eight reference configurations plus community discussion were inspected. Seven w
 - [x] Mod+Backspace writes separate opacity overrides (0.96 ↔ 1). Kitty reloads live when started with dynamic opacity enabled. Foot reads the override on startup. SIGUSR1 selects its dark theme.
 - [x] Latest build `/nix/store/sdwl2b9d8sn6xxwxni7arwzz69hyav77-nixos-system-nixos-btw-27.05.20261228.c4761e9` passed Niri and Sway validation. No activation.
 
+- [x] **Disk cleanup (+16 GiB free on `/`):** Deleted the 8 unused local `GE-Proton11-{9..17}` folders (~13 GiB) and pruned 5.021 GB Docker build cache (`dhaniya-postgres`, images, volumes, Steam games/saves untouched).
+- [x] **Removed `antigravity-ide`** — `pkgs.antigravity-cli` (`1.6.2`) already runs T3 Code live; removing the GUI saves ~569 MiB and ~8m local repackaging with zero impact on T3.
+
 ---
 
 ## 3. Not Done / Intentionally Deferred
 
-- [ ] **Remove `antigravity-ide`** — awaiting explicit user approval for removal.
-- [ ] **Remove `--password-store=basic` wrappers** for Brave Origin ([packages.nix:139](/etc/nixos/modules/nixos/packages.nix:139)) and T3 ([packages.nix:51](/etc/nixos/modules/nixos/packages.nix:51)) — deferred until the user backs up keyrings/profiles, sets `Login` as default via Seahorse, syncs the login password with `passwd`, and verifies unlock across a reboot.
-- [ ] **Enable automatic system-wide `nh clean --keep 5`** — deferred until everything is verified so known-good **generation 78** cannot be deleted.
-- [ ] **Remove the 8 old local GE-Proton builds (13 GiB) / Docker cache (4.6 GB)** — manual user disk cleanup after verifying Steam per-game settings.
+- [ ] **Remove `--password-store=basic` wrappers** for Brave Origin ([packages.nix:139](/etc/nixos/modules/nixos/packages.nix:139)) and T3 ([packages.nix:51](/etc/nixos/modules/nixos/packages.nix:51)) — kept until you back up keyrings/profiles, set `Login` as default via Seahorse, sync `passwd`, and confirm unlock across a reboot (so your current Brave/T3 session is not logged out).
+- [ ] **Enable automatic system-wide `nh clean --keep 5`** — kept off until everything is verified across reboot so known-good **generation 78** stays 100% protected (you now have 64 GiB free and old generations only hold ~40 MiB extra).
 - [ ] Android emulator bindings remain unchanged in Niri and Sway at user request. The emulator binary is absent.
 
 ---

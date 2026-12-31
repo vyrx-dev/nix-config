@@ -173,7 +173,6 @@
     playerctl
     ripgrep
     wget
-    antigravity-ide # Remove after confirming T3 Code works with antigravity-cli
     wlsunset
     pavucontrol
     easyeffects

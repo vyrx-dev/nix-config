@@ -19,8 +19,8 @@ exec kanshi
 exec_always kanshictl reload
 exec /home/vyrx/testing/obar/obar
 exec kdeconnect-indicator
-exec vicinae server
 exec wl-clip-persist --clipboard regular
+exec wl-paste --watch cliphist store
 exec ~/Scripts/battery-monitor
 exec ~/Scripts/set-wallpaper random
 
@@ -33,7 +33,7 @@ set $down j
 set $up k
 set $right l
 set $term foot
-set $menu vicinae toggle
+set $menu fuzzel
 
 # ╭───────────────────────────────────────────────────────────────────────╮
 # │ OUTPUT                                                                │
@@ -175,8 +175,8 @@ bindsym $mod+Backslash                       exec ~/Scripts/launch-webapp https:
 bindsym Alt+Space                            exec ~/Scripts/launch-webapp https://heyamit.dev
 
 # ─── Utilities ───
-bindsym Alt+comma                            exec vicinae "vicinae://launch/clipboard/history?toggle=true"
-bindsym Alt+period                           exec vicinae "vicinae://launch/core/search-emojis?toggle=true"
+bindsym Alt+comma                            exec cliphist list | fuzzel --dmenu | cliphist decode | wl-copy
+bindsym Alt+period                           exec ~/Scripts/fuzzel-emoji copy
 bindsym $mod+Shift+M                         exec ~/Scripts/beats
 
 # ─── Notifications ───
@@ -225,7 +225,7 @@ bindsym $mod+Alt+Left                        exec /home/vyrx/testing/obar/obar -
 
 # ─── Session & Power ───
 bindsym $mod+Alt+l                           exec swaylock
-bindsym $mod+escape                          exec vicinae "vicinae://launch/power?toggle=true"
+bindsym $mod+escape                          exec ~/Scripts/powermenu
 bindsym $mod+Shift+c                         reload
 bindsym $mod+Shift+e                         exec swaynag -t warning -m 'Exit sway?' -B 'Yes' 'swaymsg exit'
 bindsym --locked                             XF86PowerOff exec systemctl suspend && swaylock

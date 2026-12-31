@@ -1,4 +1,4 @@
-# Fuzzel dmenu scripts: beats, fuzzel-emoji, powermenu, power-profile-menu, set-wallpaper.
+# Sway launcher/clipboard + dmenu scripts: beats, fuzzel-emoji, powermenu, power-profile-menu, set-wallpaper.
 {...}: {
   programs.fuzzel = {
     enable = true;

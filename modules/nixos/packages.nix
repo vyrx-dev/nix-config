@@ -9,6 +9,7 @@
     xwayland-satellite
     wl-clipboard
     wl-clip-persist
+    cliphist # Sway clipboard history via Fuzzel
     grim
     slurp
     satty

@@ -3,7 +3,6 @@
     ./ai-usagebar.nix
     ./cli.nix
     ./desktop.nix
-    ./easyeffects.nix
     ./fish.nix
     ./foot.nix
     ./fuzzel.nix

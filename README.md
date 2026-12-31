@@ -10,66 +10,44 @@
     <td align="center"><b>Niri</b></td>
   </tr>
 </table>
+This flake configures one ASUS Vivobook M6500QF for `vyrx`. It uses a Ryzen 5 5600H with AMD integrated graphics and an NVIDIA RTX 2050 for PRIME offload.
 
-My NixOS config for one system (`nixos-btw`, user `vyrx`). Both desktops share the same Wayland and Home Manager base, so I can pick either one at login.
+## Where to edit
 
-Both sessions run obar for the bar and notifications. They expect a local build at `/home/vyrx/testing/obar/obar`. Vicinae handles the launcher (Mod+Space), clipboard (Alt+,), emoji (Alt+.) and power menu (Mod+Escape). Mod+D opens Vesktop. Scripts use Fuzzel for custom menus.
+- [configuration.nix](configuration.nix) ties the host together. [flake.nix](flake.nix) pins inputs through the lockfile and integrates Home Manager.
+- [desktops/](desktops/) configures Wayland sessions and shared desktop services. Portals are scoped by compositor. Niri uses GNOME portals and Sway uses wlr for capture and GTK for other requests.
+- [modules/nixos/](modules/nixos/) holds system packages, login, hardware and services. [modules/home-manager/](modules/home-manager/) holds user programs, dotfiles and scripts.
 
-Home Manager links the Niri and Sway configs back to `/etc/nixos/modules/home-manager/files/`. Edit `niri/config.kdl` or `sway/config` there without rebuilding. Niri watches for changes. Run `swaymsg reload` in Sway. Rolling back a generation leaves these files at their current checkout contents.
+On another machine, keep your generated hardware configuration and adapt users, outputs and local paths. Follow [SOPS.md](SOPS.md) to restore keys before activation. Never put plaintext secrets in the Nix store.
 
-It probably won't work on your machine as-is. Poke around and take whatever is useful.
+## Login and desktops
 
-## What's inside
+After LUKS unlock, greetd starts Niri automatically. Its PAM session checks for `vyrx` with `pam_succeed_if` before `pam_fde_boot_pw` passes the boot password to GNOME Keyring. Use Seahorse (Passwords and Keys) to make **Login** the default. Its password must match the disk passphrase for automatic unlock and the account password for manual login. Brave Origin and T3 explicitly use `gnome-libsecret` in both sessions.
 
-```
-.
-├── flake.nix                    inputs and the nixos-btw host
-├── configuration.nix            host entry point
-├── hardware-configuration.nix   disks, LUKS, swap (keep the one your install made)
-├── modules/
-│   ├── nixos/                   system.nix, packages and system services
-│   └── home-manager/            desktop.nix, cli.nix, mpd.nix and app modules
-│       └── files/               dotfiles and scripts linked into ~
-├── desktops/                    Niri, Sway, shared fonts and file manager
-├── home/vyrx/                   Home Manager entry point
-└── secrets/                     age-encrypted sops vault
-```
+Log out to choose Niri or Sway in tuigreet. Niri uses Vicinae for launching and clipboard history. Sway uses Fuzzel and cliphist. Both start a local build at `/home/vyrx/testing/obar/obar` for the bar, wallpaper and notifications (`org.freedesktop.Notifications`). Super+Shift+Space toggles the bar and Super+Ctrl+O switches between obar and opill. To try dux-shell manually, stop obar first, run `dms run`, then exit it and restart obar.
 
-Never put passwords or API tokens in Nix files. The Nix store is world-readable.
+Home Manager uses `mkOutOfStoreSymlink` for [Niri](modules/home-manager/files/niri/config.kdl) and [Sway](modules/home-manager/files/sway/config). Niri watches edits. Run `swaymsg reload` in Sway. A system rollback leaves these files at the checked-out revision.
 
-## Fresh install
+## Everyday work
 
-1. Install NixOS and boot the basic system. Keep the generated `/etc/nixos/hardware-configuration.nix`, it already has your disks, LUKS, and swap. Change the hostname, display outputs, and users to match your machine.
+From `/etc/nixos`, check the flake and build without activating it.
 
-2. Clone the repo and put it at `/etc/nixos`. `nh` and `rebuild-nix` expect it there:
-
-   ```bash
-   git clone git@github.com:vyrx-dev/nix-config.git ~/nix-config
-   sudo mv /etc/nixos /etc/nixos.generated
-   sudo mv ~/nix-config /etc/nixos
-   cp /etc/nixos.generated/hardware-configuration.nix /etc/nixos/hardware-configuration.nix
-   ```
-
-3. Restore the keys from your backup. The host key must be in place before the first switch. See [SOPS.md](SOPS.md#restore-after-a-reinstall).
-
-4. Switch:
-
-   ```bash
-   cd /etc/nixos
-   sudo nixos-rebuild switch --flake .
-   ```
-
-5. Check that secrets decrypted. The steps are in [SOPS.md](SOPS.md#verify-after-the-switch).
-
-## Everyday
-
-```bash
-rebuild-nix   # stage /etc/nixos, then nh os switch
-update-nix    # same, plus flake updates
+```sh
+git add -N .
+nix flake check --no-build --no-write-lock-file
+nix build .#nixosConfigurations.nixos-btw.config.system.build.toplevel --no-link --print-out-paths
 ```
 
-(`rebuild-nix` and `update-nix` are fish aliases from my fish config. If you use it they are already defined, otherwise run `nh os switch` and `nh os switch --update`.)
+The Fish aliases `rebuild-nix` and `update-nix` run `git -C /etc/nixos add -N .` to expose new files without staging their contents. They then run `nh os switch` and `nh os switch --update`, respectively. NixOS sets `NH_FLAKE=/etc/nixos`.
 
-To edit secrets, run `sops secrets/secrets.yaml`. Details are in [SOPS.md](SOPS.md).
+Use `nix develop` for nixfmt, statix and deadnix. System packages include Go, gopls, Delve, gofumpt, golangci-lint, govulncheck, gotestsum, Air and VHS for terminal demos.
 
-good luck.
+- Select 60%, 80% or 100% in obar. Boot defaults to 60% and resume restores the selected limit.
+- For rollback, select a known-good generation in systemd-boot. Weekly `nh clean all --keep 5 --keep-since 7d` retains at least five generations and those from the last week. It does not permanently protect a particular generation.
+
+## Updating binary packages
+
+Update the release version and SHA-256 together, rebuild and check the installed executables.
+
+- [OpenCode Desktop](modules/nixos/opencode-desktop.nix) unpacks the official amd64 .deb. Check the desktop entry and bundled CLI path when the layout changes. The CLI links to `pkgs.opencode`. Keep dynamically loaded libraries available through [nix-ld](modules/nixos/nix.nix).
+- [ai-usagebar](modules/home-manager/ai-usagebar.nix) installs the GUI and TUI from the Linux x86_64 release archive. Check both binaries and the sign-in path used with `pkgs.antigravity-cli` before retiring the compatibility mirror.

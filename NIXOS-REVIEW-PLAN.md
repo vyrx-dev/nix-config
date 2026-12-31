@@ -62,12 +62,12 @@ Eight reference configurations plus community discussion were inspected. Seven w
 ### 2.3 Module consolidation & compositor fixes (T2.1–T2.4)
 - [x] **T2.1** `d5fd100` `refactor: consolidate tiny Nix modules and live-link Niri/Sway configs` — consolidated tiny modules into [system.nix](/etc/nixos/modules/nixos/system.nix), [desktop.nix](/etc/nixos/modules/home-manager/desktop.nix), [cli.nix](/etc/nixos/modules/home-manager/cli.nix), etc.; **65 → 39 `.nix` files**. Updated [README.md](/etc/nixos/README.md).
 - [x] **T2.2** `f60ad0f` `chore: remove dead desktop modules, Herdr, Cursor editor, Noctalia and stale bindings` — removed `ghostty.nix`, `mako.nix`, `waybar.nix`, `herdr.nix`, `noctalia` (+ `noctalia.cachix.org`), `code-cursor` (Bibata mouse cursor theme kept), stale `voxtype` Sway binding (its module/input were already removed in `2043520`), and `toggle-waybar`.
-- [x] **T2.3** `558930f` + `d5fd100` — verified `obar` owns `org.freedesktop.Notifications` (live-verified on Niri via `busctl`, config-verified on Sway); unified Vicinae on both compositors (launcher, clipboard, emoji, power menu), keeping Fuzzel solely for the 6 dmenu scripts ([fuzzel.nix:1](/etc/nixos/modules/home-manager/fuzzel.nix:1)); added missing `wl-clip-persist` ([config.kdl:89](/etc/nixos/modules/home-manager/files/niri/config.kdl:89), [sway/config:23](/etc/nixos/modules/home-manager/files/sway/config:23)); fixed `toggle-output` to detect the compositor from environment variables ([toggle-output](/etc/nixos/modules/home-manager/files/scripts/toggle-output)); fixed Blueman; fixed MPD lazy-start by binding `mpd-mpris` and `mpdscribble` to `mpd.service` ([mpd.nix](/etc/nixos/modules/home-manager/mpd.nix)).
+- [x] **T2.3** `558930f` + `d5fd100` — verified `obar` owns `org.freedesktop.Notifications` (live-verified on Niri via `busctl`, config-verified on Sway); unified Vicinae on both compositors (launcher, clipboard, emoji, power menu), keeping Fuzzel solely for the 5 remaining dmenu scripts ([fuzzel.nix:1](/etc/nixos/modules/home-manager/fuzzel.nix:1)); added missing `wl-clip-persist` ([config.kdl:89](/etc/nixos/modules/home-manager/files/niri/config.kdl:89), [sway/config:23](/etc/nixos/modules/home-manager/files/sway/config:23)); fixed `toggle-output` to detect the compositor from environment variables ([toggle-output](/etc/nixos/modules/home-manager/files/scripts/toggle-output)); fixed Blueman; fixed MPD lazy-start by binding `mpd-mpris` and `mpdscribble` to `mpd.service` ([mpd.nix](/etc/nixos/modules/home-manager/mpd.nix)).
 - [x] **T2.4** `d5fd100` — live-linked Niri and Sway configs via `mkOutOfStoreSymlink` with absolute path strings ([desktop.nix:9](/etc/nixos/modules/home-manager/desktop.nix:9), verified with `readlink`); deduplicated 5 NixOS/Home Manager packages.
 
 ### 2.4 Applications, packaging & dev tooling (T3.1–T3.3)
 - [x] **T3.1** `9fada76` `perf(opencode): package official v2.6.7 desktop release and reuse pkgs.opencode` — added official prebuilt `opencode-desktop` v2.6.7 in [opencode-desktop.nix](/etc/nixos/modules/nixos/opencode-desktop.nix); verified zero missing ELF dependencies; sidecar CLI symlinked to `pkgs.opencode`; eliminates the previous **21m50s** source build.
-- [x] **T3.2** `a6ba592` `feat(packages): add antigravity-cli, dux-shell, and Go/TUI dev tools` — added `pkgs.antigravity-cli` (`1.6.2`) and updated [ai-usagebar.nix](/etc/nixos/modules/home-manager/ai-usagebar.nix:52) to use it; kept `antigravity-ide` temporarily until T3 Code is confirmed working ([packages.nix:176](/etc/nixos/modules/nixos/packages.nix:176)).
+- [x] **T3.2** `a6ba592` `feat(packages): add antigravity-cli, dux-shell, and Go/TUI dev tools` — added `pkgs.antigravity-cli` (`1.6.2`) and updated [ai-usagebar.nix](/etc/nixos/modules/home-manager/ai-usagebar.nix:52) to use it; kept `antigravity-ide` pending user approval for removal ([packages.nix:176](/etc/nixos/modules/nixos/packages.nix:176)).
 - [x] **T3.3** `a6ba592` — added `pkgs.dux-shell` (`2.2.0`, cached, bundles `dux-qt-runtime`, no autostart and no keybindings; clash with `obar` over `org.freedesktop.Notifications` documented); added 6 Go/TUI tools (`graphviz`, `sqlite`, `vhs`, `govulncheck`, `gotestsum`, `air`; skipped already-installed `hyperfine`/`lazygit`/`jq`); added minimal repo `devShell` ([flake.nix:42](/etc/nixos/flake.nix:42)). Kept all explicitly requested apps: `opencode`, `zed`, `neovim`, `vim`, `kitty`, `foot`, `zathura`, `evince`, `chatgpt`, `openscreen`, `iosevka`, `spicetify` (no duplicate `spotify`).
 
 ### 2.5 Laptop fixes & closure reduction (T4.1–T4.4)
@@ -75,17 +75,23 @@ Eight reference configurations plus community discussion were inspected. Seven w
 - [x] **T4.2** `f52d378` — disabled EasyEffects autostart (was burning **32.5% CPU** while bypassed and logging **8,767 DeepFilterNet warnings**); kept `easyeffects` package available on demand.
 - [x] **T4.3** `f52d378` — enabled `services.fwupd.enable = true` ([hardware.nix:8](/etc/nixos/modules/nixos/hardware.nix:8)) and set `virtualisation.docker.enableOnBoot = false` ([virtualisation.nix:14](/etc/nixos/modules/nixos/virtualisation.nix:14)).
 - [x] **T4.4** Left MT7921 Bluetooth untouched — no evidence-backed configuration fix identified.
-- [x] **Closure reduction:** `35.9 GiB → 35.0 GiB`; built output `/nix/store/v209bb3lwz63q30v31d2rj91kx76hdc9-nixos-system-nixos-btw-27.05.20261228.c4761e9`.
+- [x] **Closure reduction:** `35.9 GiB → 35.0 GiB`.
+
+### 2.6 Local tools and desktop scripts
+- [x] `991c669` Removed `pkgs.toofan`. Alt+T and the window rules still use the locally installed Toofan.
+- [x] `488d94a` Removed `game-menu` and its Sway shortcut. Audio switching now moves streams and reports the output via notifications. Niri screenshots use the focused output or output/freeform selection. Webcam mode checks Phone Cam at `/dev/video10`.
+- [x] Mod+Backspace writes separate opacity overrides (0.96 ↔ 1). Kitty reloads live when started with dynamic opacity enabled. Foot reads the override on startup. SIGUSR1 selects its dark theme.
+- [x] Latest build `/nix/store/sdwl2b9d8sn6xxwxni7arwzz69hyav77-nixos-system-nixos-btw-27.05.20261228.c4761e9` passed Niri and Sway validation. No activation.
 
 ---
 
 ## 3. Not Done / Intentionally Deferred
 
-- [ ] **Remove `antigravity-ide`** — kept until the user confirms T3 Code works with Nix `pkgs.antigravity-cli` (`1.6.2`).
+- [ ] **Remove `antigravity-ide`** — awaiting explicit user approval for removal.
 - [ ] **Remove `--password-store=basic` wrappers** for Brave Origin ([packages.nix:139](/etc/nixos/modules/nixos/packages.nix:139)) and T3 ([packages.nix:51](/etc/nixos/modules/nixos/packages.nix:51)) — deferred until the user backs up keyrings/profiles, sets `Login` as default via Seahorse, syncs the login password with `passwd`, and verifies unlock across a reboot.
 - [ ] **Enable automatic system-wide `nh clean --keep 5`** — deferred until everything is verified so known-good **generation 78** cannot be deleted.
 - [ ] **Remove the 8 old local GE-Proton builds (13 GiB) / Docker cache (4.6 GB)** — manual user disk cleanup after verifying Steam per-game settings.
-- [ ] **Pre-existing broken user scripts inherited from `main`** (spotted in review, untouched here so we don't change personal workflows unasked): `audio-switch` (`hyprctl`/`swayosd-client` missing), `game-menu` (`gtk-launch` missing), `run-scrcpy` (`pacman` + `/dev/video2` instead of `video8`/`video10`), `screenshot` line 19 (Niri `msg -j outputs` lacks `is_focused`), Android emulator bindings in Niri/Sway (binary absent), and `toggle-terminal-transparency` (`sed -i` clobbering HM symlinks).
+- [ ] Android emulator bindings remain unchanged in Niri and Sway at user request. The emulator binary is absent.
 
 ---
 
@@ -97,9 +103,9 @@ All steps below remain unchecked until the user confirms each one:
 
 - [ ] **V0 — Backup keyrings & profiles (BEFORE activating new PAM config):**
   Close Brave and T3, then run:
-  ```bash
+  ```fish
   umask 077
-  backup="$HOME/keyring-recovery-$(date +%Y%m%d-%H%M%S)"
+  set backup "$HOME/keyring-recovery-"(date +%Y%m%d-%H%M%S)
   mkdir -m 700 "$backup"
   cp -a "$HOME/.local/share/keyrings" "$backup/"
   cp -a "$HOME/.config/BraveSoftware" "$backup/"
@@ -122,10 +128,10 @@ All steps below remain unchecked until the user confirms each one:
 - [ ] **V3 — Niri and Sway sessions:**
   1. Log into **Niri**: verify `obar` bar and notifications, Vicinae launcher plus text/image clipboard history, `toggle-output` on an external monitor, portals (file picker + screen share), and live config editing (edit [config.kdl](/etc/nixos/modules/home-manager/files/niri/config.kdl), confirm Niri auto-reloads).
   2. Log into **Sway**: verify `obar` notifications, Vicinae (launcher/clipboard/emoji/power), `toggle-output`, portals, and live config editing (edit [sway/config](/etc/nixos/modules/home-manager/files/sway/config), reload with `Mod+Shift+c`).
-  3. Confirm Fuzzel still works for the 6 dmenu scripts and both sessions appear in tuigreet.
+  3. Confirm Fuzzel still works for the 5 remaining dmenu scripts and both sessions appear in tuigreet.
 
 - [ ] **V4 — T3 Code, `opencode-desktop`, and `dux-shell`:**
-  1. Verify Nix agent CLI: `which agy` reports `/run/current-system/sw/bin/agy`, and `agy --version` reports `1.6.2`. Launch T3 Code and confirm it works; only then remove `antigravity-ide`.
+  1. Live check passed with `/run/current-system/sw/bin/agy` 1.6.2 in T3 Code and `ai-usagebar`. Providers `openai`, `antigravity` and `opencode-go` reported READY. The unused `anthropic` provider was isolated and did not affect them.
   2. Launch `opencode-desktop` from the GUI and confirm it starts without missing-library errors.
   3. Temporarily stop `obar` (to avoid the `org.freedesktop.Notifications` clash), then test `dms run`; restore `obar` afterwards.
 

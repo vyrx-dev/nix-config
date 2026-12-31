@@ -92,9 +92,10 @@ in {
         };
         fingerprint = {
           enabled = fingerprint;
-          ready_message = "<span foreground='##b9b9c3'>󰈷</span>";
-          present_message = "<span foreground='##78dc96'>󰈷</span>";
-          fail_message = "<span foreground='##e1555a'>󰈷</span>";
+          ready_message = "<span foreground='##b9b9c3'> 󰈷 </span>";
+          present_message = "<span foreground='##78dc96'> 󰈷 </span>";
+          fail_message = "<span foreground='##e1555a'> 󰈷 </span>";
+          disabled_message = "<span foreground='##e1555a' size='12000'> 󰌾  use password </span>";
           retry_delay = 150;
         };
       };
@@ -148,7 +149,7 @@ in {
       ] ++ lib.optional fingerprint {
         monitor = "";
         text = "$FPRINTPROMPT";
-        font_family = "JetBrainsMono Nerd Font";
+        font_family = "JetBrainsMono Nerd Font Propo";
         font_size = 24;
         color = "rgba(185, 185, 195, 1.0)";
         position = "0, -88";

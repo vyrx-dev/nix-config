@@ -89,8 +89,6 @@ spawn-sh-at-startup "swayidle -w timeout 300 'swaylock -f' timeout 600 'niri msg
 spawn-sh-at-startup "wl-clip-persist --clipboard regular"
 spawn-at-startup "vicinae" "server"
 spawn-at-startup "kdeconnect-indicator"
-// spawn-sh-at-startup "~/Scripts/set-wallpaper random"
-// spawn-sh-at-startup "swaybg -i $HOME/Pictures/Wallpapers/others/a_sculpture_of_a_man_with_a_face_on_his_head.png -m fill"
 spawn-at-startup "/home/vyrx/testing/obar/obar"
 // spawn-sh-at-startup "$HOME/Scripts/battery-monitor"
 

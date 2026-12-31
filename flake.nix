@@ -17,12 +17,6 @@
       url = "github:Gerg-L/spicetify-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Own nixpkgs: rebuilds only when this input updates.
-    ai-usagebar.url = "github:akitaonrails/ai-usagebar";
-    toofan = {
-      url = "github:vyrx-dev/toofan";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
 
     sops-nix = {
       url = "github:Mic92/sops-nix";
@@ -32,6 +26,7 @@
     # Firefox-based backup browser; not packaged in nixpkgs.
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake";
+      inputs.home-manager.follows = "home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -41,7 +36,6 @@
     nixpkgs,
     home-manager,
     spicetify-nix,
-    ai-usagebar,
     sops-nix,
     ...
   } @ inputs: {

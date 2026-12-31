@@ -1,6 +1,11 @@
 # OpenScreen from the upstream flake (nixpkgs still ships the archived 1.4.0).
 {pkgs, inputs, ...}: let
-  base = inputs.openscreen.packages.${pkgs.stdenv.hostPlatform.system}.openscreen;
+  upstream = inputs.openscreen.packages.${pkgs.stdenv.hostPlatform.system}.openscreen;
+  # Upstream disables GPL on the CLI. Match the native helpers' OpenH264
+  # build so Nix can reuse its ffmpeg binary for audio decoding too.
+  base = upstream.override {
+    ffmpeg-headless = pkgs.ffmpeg.override {withOpenh264 = true;};
+  };
 
   # Use the AMD iGPU for VAAPI; the NVIDIA dGPU has no VAAPI encoder.
   # Render node numbers can change between boots, so match by PCI vendor.

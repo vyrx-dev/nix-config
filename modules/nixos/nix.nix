@@ -26,6 +26,6 @@
       extra-substituters = ["https://noctalia.cachix.org"];
       extra-trusted-public-keys = ["noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="];
     };
-    # Generation cleanup is handled by nh clean (weekly, keeps 3 generations).
+    # Home Manager runs nh clean user weekly. System generations are separate.
   };
 }

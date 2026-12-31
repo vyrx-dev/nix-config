@@ -1,4 +1,7 @@
-{pkgs, ...}: let
+{config, lib, pkgs, ...}: let
+  # Flip to false to disable all fingerprint support (fprintd, PAM, and hyprlock).
+  enabled = true;
+
   # Open-source FocalTech FT9366 (2808:a658) driver by ilyamiro (LGPL-2.1-or-later).
   source = pkgs.fetchFromGitHub {
     owner = "ilyamiro";
@@ -45,35 +48,48 @@
 
   fingerprintPam = {
     fprintAuth = true;
-    rules.auth.fprintd.args = ["timeout=5" "max-tries=1"];
+    rules.auth.fprintd.args = ["timeout=5" "max-tries=3"];
   };
 in {
-  services.fprintd = {
-    enable = true;
-    enablePam = false;
-    package = pkgs.fprintd.override {libfprint = libfprintFt;};
-  };
+  config = lib.mkMerge [
+    {
+      services.fprintd.enablePam = false;
 
-  services.udev.extraHwdb = ''
-    usb:v2808pA658*
-     ID_AUTOSUSPEND=0
-  '';
+      security.pam.services = {
+        greetd.fprintAuth = false;
+        login.fprintAuth = false;
+        su.fprintAuth = false;
+        passwd.fprintAuth = false;
+        hyprlock.fprintAuth = false;
+        swaylock.fprintAuth = false;
 
-  services.udev.extraRules = ''
-    ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="2808", ATTR{idProduct}=="a658", TEST=="power/control", ATTR{power/control}="on"
-  '';
+        sshd = lib.mkIf config.services.openssh.enable {
+          fprintAuth = false;
+        };
+      };
+    }
 
-  systemd.services.fprintd.serviceConfig.TimeoutStopSec = "3s";
+    (lib.mkIf enabled {
+      services.fprintd = {
+        enable = true;
+        package = pkgs.fprintd.override {libfprint = libfprintFt;};
+      };
 
-  powerManagement.resumeCommands = ''
-    ${pkgs.systemd}/bin/systemctl --no-block try-restart fprintd.service
-  '';
+      services.udev.extraHwdb = ''
+        usb:v2808pA658*
+         ID_AUTOSUSPEND=0
+      '';
 
-  security.pam.services = {
-    sudo = fingerprintPam;
-    polkit-1 = fingerprintPam;
-    greetd.fprintAuth = false;
-    login.fprintAuth = false;
-    swaylock.fprintAuth = false;
-  };
+      services.udev.extraRules = ''
+        ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="2808", ATTR{idProduct}=="a658", TEST=="power/control", ATTR{power/control}="on"
+      '';
+
+      systemd.services.fprintd.serviceConfig.TimeoutStopSec = "3s";
+
+      security.pam.services = {
+        sudo = fingerprintPam;
+        polkit-1 = fingerprintPam;
+      };
+    })
+  ];
 }

@@ -1,10 +1,9 @@
 # NixOS Review, Simplification & Modernisation Plan
 
-Host: `nixos-btw` (ASUS Vivobook M6500QF, Ryzen 5 5600H, AMD Radeon iGPU + NVIDIA RTX 2050 PRIME offload, 15 GiB RAM, 16.5 GiB encrypted swap, encrypted Btrfs root).  
-Running generation: `78` (`NixOS 27.05.20261228`, nixpkgs `c4761e97a7a1`, kernel `6.18.71`, systemd `262.2`).  
-Working branch: `refactor/simplify-modernise` (10 commits ahead of `main`; `main` is untouched at `f6fc5ce`).  
-Current built closure: `35.0 GiB` (down from `35.9 GiB`), output `/nix/store/ss6rr3q0i8xwscdg6p7g8gbd1x5vz4f7-nixos-system-nixos-btw-27.05.20261228.c4761e9`.  
-Baseline prior research: [NIXOS-PERFORMANCE.md](/etc/nixos/NIXOS-PERFORMANCE.md), prior package/service audits, and the reference configs listed below.
+- **Host:** `nixos-btw` (ASUS Vivobook M6500QF, Ryzen 5 5600H, AMD Radeon iGPU + NVIDIA RTX 2050 PRIME offload, 15 GiB RAM, 16.5 GiB encrypted swap, encrypted Btrfs root).
+- **Running generation:** `78` (`NixOS 27.05.20261228`, nixpkgs `c4761e97a7a1`, kernel `6.18.71`, systemd `262.2`).
+- **Working branch:** `refactor/simplify-modernise` (`main` untouched at `f6fc5ce`).
+- **Baseline prior research:** [NIXOS-PERFORMANCE.md](/etc/nixos/NIXOS-PERFORMANCE.md), prior package/service audits, and the reference configs listed below.
 
 > **Safety Rules**
 > - Work on a separate git branch with small, logical commits.
@@ -62,8 +61,8 @@ Eight reference configurations plus community discussion were inspected. Seven w
 
 ### 2.3 Module consolidation & compositor fixes (T2.1–T2.4)
 - [x] **T2.1** `d5fd100` `refactor: consolidate tiny Nix modules and live-link Niri/Sway configs` — consolidated tiny modules into [system.nix](/etc/nixos/modules/nixos/system.nix), [desktop.nix](/etc/nixos/modules/home-manager/desktop.nix), [cli.nix](/etc/nixos/modules/home-manager/cli.nix), etc.; **65 → 39 `.nix` files**. Updated [README.md](/etc/nixos/README.md).
-- [x] **T2.2** `f60ad0f` `chore: remove dead desktop modules, Herdr, Cursor editor, Noctalia and stale bindings` — removed `ghostty.nix`, `mako.nix`, `waybar.nix`, `herdr.nix`, `noctalia` (+ `noctalia.cachix.org`), `code-cursor` (Bibata mouse cursor theme kept), `voxtype` binding, and `toggle-waybar`.
-- [x] **T2.3** `558930f` + `d5fd100` — verified `obar` owns `org.freedesktop.Notifications` in Niri and Sway; unified Vicinae on both compositors (launcher, clipboard, emoji, power menu), keeping Fuzzel solely for the 6 dmenu scripts ([fuzzel.nix:1](/etc/nixos/modules/home-manager/fuzzel.nix:1)); added missing `wl-clip-persist` ([config.kdl:89](/etc/nixos/modules/home-manager/files/niri/config.kdl:89), [sway/config:23](/etc/nixos/modules/home-manager/files/sway/config:23)); fixed `toggle-output` to detect the compositor from environment variables ([toggle-output](/etc/nixos/modules/home-manager/files/scripts/toggle-output)); fixed Blueman; fixed MPD lazy-start by binding `mpd-mpris` and `mpdscribble` to `mpd.service` ([mpd.nix](/etc/nixos/modules/home-manager/mpd.nix)).
+- [x] **T2.2** `f60ad0f` `chore: remove dead desktop modules, Herdr, Cursor editor, Noctalia and stale bindings` — removed `ghostty.nix`, `mako.nix`, `waybar.nix`, `herdr.nix`, `noctalia` (+ `noctalia.cachix.org`), `code-cursor` (Bibata mouse cursor theme kept), stale `voxtype` Sway binding (its module/input were already removed in `2043520`), and `toggle-waybar`.
+- [x] **T2.3** `558930f` + `d5fd100` — verified `obar` owns `org.freedesktop.Notifications` (live-verified on Niri via `busctl`, config-verified on Sway); unified Vicinae on both compositors (launcher, clipboard, emoji, power menu), keeping Fuzzel solely for the 6 dmenu scripts ([fuzzel.nix:1](/etc/nixos/modules/home-manager/fuzzel.nix:1)); added missing `wl-clip-persist` ([config.kdl:89](/etc/nixos/modules/home-manager/files/niri/config.kdl:89), [sway/config:23](/etc/nixos/modules/home-manager/files/sway/config:23)); fixed `toggle-output` to detect the compositor from environment variables ([toggle-output](/etc/nixos/modules/home-manager/files/scripts/toggle-output)); fixed Blueman; fixed MPD lazy-start by binding `mpd-mpris` and `mpdscribble` to `mpd.service` ([mpd.nix](/etc/nixos/modules/home-manager/mpd.nix)).
 - [x] **T2.4** `d5fd100` — live-linked Niri and Sway configs via `mkOutOfStoreSymlink` with absolute path strings ([desktop.nix:9](/etc/nixos/modules/home-manager/desktop.nix:9), verified with `readlink`); deduplicated 5 NixOS/Home Manager packages.
 
 ### 2.4 Applications, packaging & dev tooling (T3.1–T3.3)
@@ -76,7 +75,7 @@ Eight reference configurations plus community discussion were inspected. Seven w
 - [x] **T4.2** `f52d378` — disabled EasyEffects autostart (was burning **32.5% CPU** while bypassed and logging **8,767 DeepFilterNet warnings**); kept `easyeffects` package available on demand.
 - [x] **T4.3** `f52d378` — enabled `services.fwupd.enable = true` ([hardware.nix:8](/etc/nixos/modules/nixos/hardware.nix:8)) and set `virtualisation.docker.enableOnBoot = false` ([virtualisation.nix:14](/etc/nixos/modules/nixos/virtualisation.nix:14)).
 - [x] **T4.4** Left MT7921 Bluetooth untouched — no evidence-backed configuration fix identified.
-- [x] **Closure reduction:** `35.9 GiB → 35.0 GiB`; built output `/nix/store/ss6rr3q0i8xwscdg6p7g8gbd1x5vz4f7-nixos-system-nixos-btw-27.05.20261228.c4761e9`.
+- [x] **Closure reduction:** `35.9 GiB → 35.0 GiB`; built output `/nix/store/v209bb3lwz63q30v31d2rj91kx76hdc9-nixos-system-nixos-btw-27.05.20261228.c4761e9`.
 
 ---
 
@@ -86,6 +85,7 @@ Eight reference configurations plus community discussion were inspected. Seven w
 - [ ] **Remove `--password-store=basic` wrappers** for Brave Origin ([packages.nix:139](/etc/nixos/modules/nixos/packages.nix:139)) and T3 ([packages.nix:51](/etc/nixos/modules/nixos/packages.nix:51)) — deferred until the user backs up keyrings/profiles, sets `Login` as default via Seahorse, syncs the login password with `passwd`, and verifies unlock across a reboot.
 - [ ] **Enable automatic system-wide `nh clean --keep 5`** — deferred until everything is verified so known-good **generation 78** cannot be deleted.
 - [ ] **Remove the 8 old local GE-Proton builds (13 GiB) / Docker cache (4.6 GB)** — manual user disk cleanup after verifying Steam per-game settings.
+- [ ] **Pre-existing broken user scripts inherited from `main`** (spotted in review, untouched here so we don't change personal workflows unasked): `audio-switch` (`hyprctl`/`swayosd-client` missing), `game-menu` (`gtk-launch` missing), `run-scrcpy` (`pacman` + `/dev/video2` instead of `video8`/`video10`), `screenshot` line 19 (Niri `msg -j outputs` lacks `is_focused`), Android emulator bindings in Niri/Sway (binary absent), and `toggle-terminal-transparency` (`sed -i` clobbering HM symlinks).
 
 ---
 
@@ -95,45 +95,47 @@ Eight reference configurations plus community discussion were inspected. Seven w
 
 All steps below remain unchecked until the user confirms each one:
 
-- [ ] **V0 — Activation:** After user approval, run:
+- [ ] **V0 — Backup keyrings & profiles (BEFORE activating new PAM config):**
+  Close Brave and T3, then run:
+  ```bash
+  umask 077
+  backup="$HOME/keyring-recovery-$(date +%Y%m%d-%H%M%S)"
+  mkdir -m 700 "$backup"
+  cp -a "$HOME/.local/share/keyrings" "$backup/"
+  cp -a "$HOME/.config/BraveSoftware" "$backup/"
+  cp -a "$HOME/.config/t3code-v2" "$backup/"
+  ```
+
+- [ ] **V1 — Activation (only after V0 backup and user approval):**
   ```bash
   sudo nixos-rebuild switch --flake /etc/nixos#nixos-btw
   ```
-  Confirm activation completes without errors and note the new generation number.
+  Confirm activation completes without errors and note the new generation number (keep generation `78` in `systemd-boot`).
 
-- [ ] **V1 — Keyring backup, Seahorse, password sync, cold boot & logout:**
-  1. Close Brave and T3, then back up keyrings/profiles:
-     ```bash
-     umask 077
-     backup="$HOME/keyring-recovery-$(date +%Y%m%d-%H%M%S)"
-     mkdir -m 700 "$backup"
-     cp -a "$HOME/.local/share/keyrings" "$backup/"
-     cp -a "$HOME/.config/BraveSoftware" "$backup/"
-     cp -a "$HOME/.config/t3code-v2" "$backup/"
-     ```
-  2. Open Seahorse (`nix shell nixpkgs#seahorse -c seahorse`), set `Login` as the default keyring, and migrate/verify credentials from `Default Keyring` without deleting it yet.
-  3. Sync the Linux login password with the LUKS/`Login` keyring password using `passwd`.
-  4. Cold boot (LUKS → greetd autologin → Niri): confirm no delayed keyring prompt and `Login` is default and unlocked.
-  5. Manual logout → tuigreet login: confirm the keyring unlocks automatically with the synced password.
-  6. Confirm Brave Origin and T3 still retain sessions after the test (each wrapper's `--password-store=basic` removal is only done after this passes).
+- [ ] **V2 — Keyring default, password sync, cold boot & manual logout:**
+  1. Open Seahorse (`nix shell nixpkgs#seahorse -c seahorse`), set `Login` as the default keyring, and migrate/verify credentials from `Default Keyring` without deleting it yet.
+  2. Sync the Linux login password with the LUKS/`Login` keyring password using `passwd`.
+  3. Cold boot (LUKS → greetd autologin → Niri): confirm no delayed keyring prompt and `Login` is default and unlocked.
+  4. Manual logout → tuigreet login: confirm the keyring unlocks automatically with the synced password.
+  5. Confirm Brave Origin (including webapps) and T3 still retain sessions (removing `--password-store=basic` happens only after this passes).
 
-- [ ] **V2 — Niri and Sway sessions:**
+- [ ] **V3 — Niri and Sway sessions:**
   1. Log into **Niri**: verify `obar` bar and notifications, Vicinae launcher plus text/image clipboard history, `toggle-output` on an external monitor, portals (file picker + screen share), and live config editing (edit [config.kdl](/etc/nixos/modules/home-manager/files/niri/config.kdl), confirm Niri auto-reloads).
   2. Log into **Sway**: verify `obar` notifications, Vicinae (launcher/clipboard/emoji/power), `toggle-output`, portals, and live config editing (edit [sway/config](/etc/nixos/modules/home-manager/files/sway/config), reload with `Mod+Shift+c`).
   3. Confirm Fuzzel still works for the 6 dmenu scripts and both sessions appear in tuigreet.
 
-- [ ] **V3 — T3 Code, `opencode-desktop`, and `dux-shell`:**
-  1. Verify Nix agent CLI: `which agy` should report `/run/current-system/sw/bin/agy`, and `agy --version` should report `1.6.2`. Launch T3 Code and confirm it works; only then remove `antigravity-ide`.
+- [ ] **V4 — T3 Code, `opencode-desktop`, and `dux-shell`:**
+  1. Verify Nix agent CLI: `which agy` reports `/run/current-system/sw/bin/agy`, and `agy --version` reports `1.6.2`. Launch T3 Code and confirm it works; only then remove `antigravity-ide`.
   2. Launch `opencode-desktop` from the GUI and confirm it starts without missing-library errors.
   3. Temporarily stop `obar` (to avoid the `org.freedesktop.Notifications` clash), then test `dms run`; restore `obar` afterwards.
 
-- [ ] **V4 — Battery, EasyEffects, firmware, Docker:**
+- [ ] **V5 — Battery, EasyEffects, firmware, Docker:**
   1. Reboot, then confirm `cat /sys/class/power_supply/BAT0/charge_control_end_threshold` reports `60`.
   2. Suspend and resume, then confirm the threshold is still `60`.
   3. Confirm EasyEffects idle CPU is ~`0%` when not launched (autostart disabled); package remains available on demand.
   4. Run `fwupdmgr get-devices` and confirm devices are detected.
   5. Run `docker ps` and confirm Docker starts on demand via socket activation rather than at boot.
 
-- [ ] **V5 — Recording smoothness comparison:** Run a 20-second controlled 1080p60 capture of identical desktop animations with (a) OpenScreen, (b) OBS PipeWire, and (c) `gpu-screen-recorder` KMS; compare raw smoothness and decide whether OpenScreen stays.
+- [ ] **V6 — Recording smoothness comparison:** Run a 20-second controlled 1080p60 capture of identical desktop animations with (a) OpenScreen, (b) OBS PipeWire, and (c) `gpu-screen-recorder` KMS; compare raw smoothness and decide whether OpenScreen stays.
 
-**After V0–V5 pass and the user confirms:** remove `antigravity-ide`, remove the `--password-store=basic` wrappers after V1, enable automatic system-wide `nh clean --keep 5` only when generation 78 no longer needs protection, and manually review old GE-Proton builds/Docker cache.
+**After V0–V6 pass and the user confirms:** remove `antigravity-ide`, remove the `--password-store=basic` wrappers after V2, enable automatic system-wide `nh clean --keep 5` only when generation 78 no longer needs protection, and manually review old GE-Proton builds/Docker cache.

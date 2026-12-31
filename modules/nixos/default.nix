@@ -9,7 +9,6 @@
     ./hardware.nix
     ./nix.nix
     ./opencode-desktop.nix
-    ./openscreen.nix
     ./packages.nix
     ./phone-webcam.nix
     ./secrets.nix

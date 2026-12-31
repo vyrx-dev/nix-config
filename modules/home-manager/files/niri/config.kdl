@@ -201,20 +201,6 @@ window-rule {
     }
 }
 
-// OpenScreen's windows (main UI, recording HUD, countdown bubble, floating
-// camera preview) are transparent Wayland surfaces that paint only a small
-// bar/bubble. With the global rule, niri blurred the whole empty surface,
-// which showed up as a big milky slab behind every popup. Force them opaque
-// so only what the app actually draws is visible.
-window-rule {
-    match app-id=r#"^openscreen$"#
-    opacity 1.0
-    background-effect {
-        blur false
-        xray false
-    }
-}
-
 // ChatGPT/Codex desktop: opaque, no blur (app-id scoped).
 window-rule {
     match app-id=r#"(?i)^(chatgpt|chatgpt-desktop|codex-desktop)$"#

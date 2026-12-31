@@ -36,31 +36,10 @@
         "type": "github"
       }
     },
-    "openscreen": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1798540204,
-        "narHash": "sha256-zv/FbeBdH/CZVw2V4ZnmS1JOMsT0xc52nXW9JwLHsMQ=",
-        "ref": "refs/heads/main",
-        "rev": "ac7432253fc5a1addd341ca4183c360135977e71",
-        "revCount": 4480,
-        "type": "git",
-        "url": "https://github.com/getopenscreen/openscreen"
-      },
-      "original": {
-        "type": "git",
-        "url": "https://github.com/getopenscreen/openscreen"
-      }
-    },
     "root": {
       "inputs": {
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs",
-        "openscreen": "openscreen",
         "sops-nix": "sops-nix",
         "spicetify-nix": "spicetify-nix",
         "zen-browser": "zen-browser"

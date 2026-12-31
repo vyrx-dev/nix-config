@@ -5,8 +5,6 @@
     tree-sitter
     # ── Wayland / Desktop ───────────────────────────────────────────────
     swaybg
-    swaylock-effects
-    kanshi
     xwayland-satellite
     wl-clipboard
     wl-clip-persist
@@ -16,14 +14,11 @@
     libnotify
     ddcutil
     glib # gsettings CLI for sway dconf theming
-    bibata-cursors
-    adwaita-icon-theme
     vicinae
     pamixer
     wtype # fuzzel-emoji script types into the focused window
 
     # ── Terminal & Shell ─────────────────────────────────────────────────
-    tmux
     gum
     fzf
     eza

@@ -1,31 +1,17 @@
-# Aggregator: imports every Home Manager module in this directory.
 {...}: {
   imports = [
-    ./mpd.nix
-    ./mpdscribble.nix
-    ./rmpc.nix
-    ./niri.nix
-    ./sway.nix
-    ./kitty.nix
+    ./ai-usagebar.nix
+    ./cli.nix
+    ./desktop.nix
+    ./easyeffects.nix
+    ./fish.nix
     ./foot.nix
     ./fuzzel.nix
-    ./browsers.nix
-    ./starship.nix
-    ./fish.nix
-    ./direnv.nix
-    ./dirs.nix
-    ./tmux.nix
     ./kanshi.nix
+    ./kitty.nix
+    ./mpd.nix
+    ./starship.nix
     ./swaylock.nix
-    ./cursor.nix
-    ./theme.nix
-    ./polkit.nix
-    ./blueman.nix
-    ./ai-usagebar.nix
-    ./toofan.nix
-    ./gh-notify.nix
-    ./nh.nix
-    ./scripts.nix
-    ./easyeffects.nix
+    ./tmux.nix
   ];
 }

@@ -16,11 +16,27 @@
     ];
   };
 
+  fonts.packages = with pkgs; [
+    nerd-fonts.jetbrains-mono
+    nerd-fonts.iosevka-term
+    nerd-fonts.caskaydia-cove
+    nerd-fonts.hack
+    nerd-fonts.fira-code
+    inter
+  ];
+
+  programs.thunar.enable = true;
+  programs.thunar.plugins = [pkgs.thunar-archive-plugin];
+  services.gvfs.enable = true;
+  services.tumbler.enable = true;
+  environment.pathsToLink = ["/share/thumbnailers"];
+
   # Double-clicking an archive extracts it in place only while Nautilus is the
   # mimetype's default handler (gnome-autoar), so every archive type points at
   # it. The list mirrors Nautilus' MimeType= entries; otherwise GIO can pick a
   # different claimant (zathura-cb also claims application/zip).
   xdg.mime.defaultApplications = {
+    "inode/directory" = "thunar.desktop";
     "application/x-7z-compressed" = "org.gnome.Nautilus.desktop";
     "application/x-7z-compressed-tar" = "org.gnome.Nautilus.desktop";
     "application/x-bzip" = "org.gnome.Nautilus.desktop";

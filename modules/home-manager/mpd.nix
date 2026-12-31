@@ -1,4 +1,8 @@
-{config, lib, ...}: {
+{
+  config,
+  lib,
+  ...
+}: {
   # Start the clients only when a socket connection wakes MPD.
   systemd.user.services.mpd-mpris = {
     Install.WantedBy = lib.mkForce ["mpd.service"];
@@ -19,8 +23,6 @@
       startWhenNeeded = true;
     };
 
-    # No native option for these (yet) — extraConfig is the correct,
-    # supported escape hatch for anything the module doesn't model.
     extraConfig = ''
       auto_update "yes"
       restore_paused "yes"
@@ -45,5 +47,33 @@
   # see and control MPD. Points at the services.mpd instance above.
   services.mpd-mpris = {
     enable = true;
+  };
+
+  # Home Manager already orders this after the local MPD service.
+  systemd.user.services.mpdscribble = {
+    Install.WantedBy = lib.mkForce ["mpd.service"];
+    Unit.BindsTo = ["mpd.service"];
+  };
+
+  services.mpdscribble = {
+    enable = true;
+
+    endpoints."last.fm" = {
+      username = "Amit-69";
+      passwordFile = "${config.home.homeDirectory}/.config/mpdscribble/lastfm-password";
+    };
+  };
+
+  programs.rmpc = {
+    enable = true;
+    config = builtins.readFile ./files/rmpc/config.ron;
+  };
+
+  xdg.configFile = {
+    "rmpc/themes/theme.ron".source = ./files/rmpc/themes/theme.ron;
+    "rmpc/fetch-lyrics" = {
+      source = ./files/rmpc/fetch-lyrics;
+      executable = true;
+    };
   };
 }

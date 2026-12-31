@@ -26,6 +26,9 @@
       osConfig.programs.sway.package
     ];
     text = ''
+      # Skip waking displays if hyprlock failed to start (e.g. falling back to swaylock).
+      [[ "''${SERVICE_RESULT:-success}" == "success" ]] || exit 0
+
       if [[ -n ''${NIRI_SOCKET:-} ]]; then
         niri msg action power-on-monitors || true
       fi
@@ -42,8 +45,7 @@
       [[ -z ''${SWAYSOCK:-} ]] || vars+=(SWAYSOCK)
       [[ -z ''${NIRI_SOCKET:-} ]] || vars+=(NIRI_SOCKET)
 
-      systemctl --user import-environment "''${vars[@]}"
-      if ! systemctl --user start screen-lock.service; then
+      if ! (systemctl --user import-environment "''${vars[@]}" && systemctl --user start screen-lock.service); then
         if command -v swaylock >/dev/null 2>&1; then
           exec swaylock -f
         fi
@@ -62,7 +64,7 @@ in {
       NotifyAccess = "main";
       ExecStart = "${hyprlockPackage}/bin/hyprlock --grace 0";
       ExecStopPost = "${wakeDisplays}/bin/wake-displays";
-      TimeoutStartSec = "4s";
+      TimeoutStartSec = "3s";
       Restart = "no";
     };
   };

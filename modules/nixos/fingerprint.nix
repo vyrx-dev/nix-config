@@ -46,6 +46,8 @@
       '';
   });
 
+  fprintdPkg = pkgs.fprintd.override {libfprint = libfprintFt;};
+
   fingerprintPam = {
     fprintAuth = true;
     rules.auth.fprintd.args = ["timeout=5" "max-tries=3"];
@@ -72,7 +74,7 @@ in {
     (lib.mkIf enabled {
       services.fprintd = {
         enable = true;
-        package = pkgs.fprintd.override {libfprint = libfprintFt;};
+        package = fprintdPkg;
       };
 
       services.udev.extraHwdb = ''
@@ -84,7 +86,16 @@ in {
         ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="2808", ATTR{idProduct}=="a658", TEST=="power/control", ATTR{power/control}="on"
       '';
 
-      systemd.services.fprintd.serviceConfig.TimeoutStopSec = "3s";
+      systemd.services.fprintd = {
+        wantedBy = ["multi-user.target"];
+        serviceConfig = {
+          TimeoutStopSec = "3s";
+          ExecStart = [
+            ""
+            "${fprintdPkg}/libexec/fprintd --no-timeout"
+          ];
+        };
+      };
 
       security.pam.services = {
         sudo = fingerprintPam;

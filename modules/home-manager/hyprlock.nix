@@ -62,7 +62,7 @@ in {
     Service = {
       Type = "notify";
       NotifyAccess = "main";
-      ExecStart = "${hyprlockPackage}/bin/hyprlock --grace 0";
+      ExecStart = "${hyprlockPackage}/bin/hyprlock --no-fade-in --grace 0";
       ExecStopPost = "${wakeDisplays}/bin/wake-displays";
       TimeoutStartSec = "3s";
       Restart = "no";
@@ -88,38 +88,48 @@ in {
         };
         fingerprint = {
           enabled = fingerprint;
-          ready_message = "Touch the fingerprint sensor";
-          present_message = "Scanning…";
-          retry_delay = 250;
+          ready_message = "touch sensor";
+          present_message = "verifying...";
+          retry_delay = 150;
         };
       };
 
       background = [{
         monitor = "";
-        path = "screenshot";
-        blur_passes = 3;
-        blur_size = 8;
-        brightness = 0.7;
+        path = "";
+        color = "rgba(10, 10, 12, 1.0)";
+      }];
+
+      image = [{
+        monitor = "";
+        path = "${../../assets/robot.png}";
+        size = 136;
+        rounding = -1;
+        border_size = 1;
+        border_color = "rgba(255, 255, 255, 0.14)";
+        position = "0, 185";
+        halign = "center";
+        valign = "center";
       }];
 
       label = [
         {
           monitor = "";
           text = "$TIME";
-          font_family = "Inter";
-          font_size = 82;
-          color = "rgba(ffffffff)";
-          position = "0, 160";
+          font_family = "JetBrainsMono Nerd Font";
+          font_size = 56;
+          color = "rgba(235, 235, 240, 0.96)";
+          position = "0, 58";
           halign = "center";
           valign = "center";
         }
         {
           monitor = "";
-          text = "cmd[update:60000] ${pkgs.coreutils}/bin/date '+%A, %B %-d'";
-          font_family = "Inter";
-          font_size = 19;
-          color = "rgba(ffffffdd)";
-          position = "0, 90";
+          text = "cmd[update:60000] ${pkgs.coreutils}/bin/date '+%a %Y-%m-%d  //  vyrx@nixos-btw'";
+          font_family = "JetBrainsMono Nerd Font";
+          font_size = 12;
+          color = "rgba(155, 160, 170, 0.78)";
+          position = "0, 8";
           halign = "center";
           valign = "center";
         }
@@ -127,27 +137,32 @@ in {
         monitor = "";
         text = "󰈷  $FPRINTPROMPT";
         font_family = "JetBrainsMono Nerd Font";
-        font_size = 13;
-        color = "rgba(ffffffdd)";
-        position = "0, -115";
+        font_size = 12;
+        color = "rgba(180, 185, 195, 0.72)";
+        position = "0, -104";
         halign = "center";
         valign = "center";
       };
 
       input-field = [{
         monitor = "";
-        size = "280, 48";
-        position = "0, -55";
+        size = "260, 40";
+        position = "0, -56";
         halign = "center";
         valign = "center";
-        rounding = 24;
+        rounding = 6;
         outline_thickness = 1;
-        outer_color = "rgba(ffffff55)";
-        inner_color = "rgba(18181888)";
-        font_color = "rgba(ffffffff)";
-        font_family = "Inter";
-        placeholder_text = "Password";
+        outer_color = "rgba(255, 255, 255, 0.20)";
+        inner_color = "rgba(18, 18, 22, 1.0)";
+        check_color = "rgba(120, 220, 150, 0.85)";
+        fail_color = "rgba(225, 65, 75, 0.90)";
+        font_color = "rgba(235, 235, 240, 0.95)";
+        font_family = "JetBrainsMono Nerd Font";
+        placeholder_text = "passphrase";
+        fail_text = "denied ($ATTEMPTS)";
         dots_center = true;
+        dots_size = 0.22;
+        dots_spacing = 0.25;
         fade_on_empty = false;
       }];
     };

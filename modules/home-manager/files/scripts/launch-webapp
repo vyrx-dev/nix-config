@@ -14,13 +14,17 @@ brave-origin* | brave-browser* | google-chrome* | microsoft-edge* | opera* | viv
 *) browser="brave-origin.desktop" ;;
 esac
 
-# Universal search across standard Linux paths and NixOS system environments
-for dir in "$HOME/.local/share/applications" "/usr/share/applications" "/run/current-system/sw/share/applications"; do
-	if [ -f "$dir/$browser" ]; then
-		browser_exec=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$dir/$browser" | head -1)
-		break
-	fi
-done
+# Resolve Brave Origin through PATH so its NixOS wrapper is always used.
+if [ "$browser" = "brave-origin.desktop" ]; then
+	browser_exec="brave-origin"
+else
+	for dir in "$HOME/.local/share/applications" "/etc/profiles/per-user/$USER/share/applications" "/usr/share/applications" "/run/current-system/sw/share/applications"; do
+		if [ -f "$dir/$browser" ]; then
+			browser_exec=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$dir/$browser" | head -1)
+			break
+		fi
+	done
+fi
 
 # Fall back to Brave Origin if the saved default browser is gone.
 [ -z "$browser_exec" ] && browser_exec="brave-origin"

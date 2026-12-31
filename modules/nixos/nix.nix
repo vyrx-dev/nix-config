@@ -15,7 +15,7 @@
       stdenv.cc.cc.lib
       zlib
       openssl
-    ];
+    ] ++ pkgs.opencode-desktop.passthru.nixLdLibraries;
   };
 
   nix = {

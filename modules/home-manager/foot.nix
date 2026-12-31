@@ -4,6 +4,7 @@
 
     settings = {
       main = {
+        include = "-~/.config/foot/transparency.ini";
         font = "JetBrainsMono Nerd Font:size=11";
         dpi-aware = "no";
         pad = "6x6 center";

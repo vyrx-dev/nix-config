@@ -16,7 +16,7 @@ fi
 
 get_output() {
     case "$COMP" in
-    niri) niri msg -j outputs | jq -r '.[] | select(.is_focused == true) | "\(.logical.x),\(.logical.y) \(.logical.width)x\(.logical.height)"' ;;
+    niri) niri msg -j focused-output | jq -r '"\(.logical.x),\(.logical.y) \(.logical.width)x\(.logical.height)"' ;;
     sway) swaymsg -t get_outputs | jq -r '.[] | select(.focused == true) | "\(.rect.x),\(.rect.y) \(.rect.width)x\(.rect.height)"' ;;
     esac
 }
@@ -29,8 +29,7 @@ if [[ "$MODE" == fullscreen ]]; then
 else
     selection="$(case "$COMP" in
         niri)
-            niri msg -j outputs | jq -r '.[] | "\(.logical.x),\(.logical.y) \(.logical.width)x\(.logical.height)"'
-            niri msg -j windows | jq -r '.[] | select(.logical != null) | "\(.logical.x),\(.logical.y) \(.logical.width)x\(.logical.height)"'
+            niri msg -j outputs | jq -r '.[] | select(.logical != null) | "\(.logical.x),\(.logical.y) \(.logical.width)x\(.logical.height)"'
             ;;
         sway)
             swaymsg -t get_outputs | jq -r '.[] | "\(.rect.x),\(.rect.y) \(.rect.width)x\(.rect.height)"'

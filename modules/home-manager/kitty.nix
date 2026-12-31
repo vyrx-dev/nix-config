@@ -7,9 +7,12 @@
       size = 11;
     };
 
+    extraConfig = "globinclude transparency.conf";
+
     settings = {
       window_padding_width = 0;
       background_opacity = "0.96";
+      dynamic_background_opacity = "yes";
       hide_window_decorations = "yes";
       scrollback_indicator_opacity = "0.0";
 

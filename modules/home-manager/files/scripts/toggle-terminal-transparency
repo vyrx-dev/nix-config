@@ -1,37 +1,16 @@
 #!/usr/bin/env bash
+set -eu
 
-# Toggle terminal transparency between 1 and 0.8
-# Works for: Kitty, Alacritty, Foot
+kitty="$HOME/.config/kitty/transparency.conf"
+foot="$HOME/.config/foot/transparency.ini"
+mkdir -p "$(dirname "$kitty")" "$(dirname "$foot")"
 
-KITTY="$HOME/.config/kitty/kitty.conf"
-ALACRITTY="$HOME/.config/alacritty/alacritty.toml"
-FOOT="$HOME/.config/foot/foot.ini"
-
-# Kitty: background_opacity 1 <-> 0.8
-if [ -f "$KITTY" ]; then
-    if grep -q "background_opacity 1" "$KITTY"; then
-        sed -i "s/background_opacity 1/background_opacity 0.96/" "$KITTY"
-    else
-        sed -i "s/background_opacity 0.96/background_opacity 1/" "$KITTY"
-    fi
-    pkill -SIGUSR1 kitty
+opacity=1
+if [[ -f "$kitty" ]] && grep -qx 'background_opacity 1' "$kitty"; then
+    opacity=0.96
 fi
 
-# Alacritty: opacity = 1 <-> 0.8
-if [ -f "$ALACRITTY" ]; then
-    if grep -q "opacity = 1" "$ALACRITTY"; then
-        sed -i "s/opacity = 1/opacity = 0.8/" "$ALACRITTY"
-    else
-        sed -i "s/opacity = 0.8/opacity = 1/" "$ALACRITTY"
-    fi
-fi
-
-# Foot: alpha 1 <-> 0.96
-if [ -f "$FOOT" ]; then
-    if grep -q "alpha=1" "$FOOT"; then
-        sed -i "s/alpha=1/alpha=0.93/" "$FOOT"
-        sed -i "s/alpha=1.0/alpha=0.93/" "$FOOT"
-    else
-        sed -i "s/alpha=[0-9.]*/alpha=1/" "$FOOT"
-    fi
-fi
+# Foot reads its optional include at startup. SIGUSR1 only selects its dark theme.
+printf '[colors-dark]\nalpha=%s\n' "$opacity" > "$foot"
+printf 'background_opacity %s\n' "$opacity" > "$kitty"
+pkill -SIGUSR1 -u "$UID" -x kitty || true

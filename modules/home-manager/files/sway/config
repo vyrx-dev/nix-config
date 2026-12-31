@@ -178,7 +178,6 @@ bindsym Alt+Space                            exec ~/Scripts/launch-webapp https:
 bindsym Alt+comma                            exec vicinae "vicinae://launch/clipboard/history?toggle=true"
 bindsym Alt+period                           exec vicinae "vicinae://launch/core/search-emojis?toggle=true"
 bindsym $mod+Shift+M                         exec ~/Scripts/beats
-bindsym $mod+Alt+Space                       exec ~/Scripts/game-menu
 
 # ─── Notifications ───
 

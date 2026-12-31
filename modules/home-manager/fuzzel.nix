@@ -1,4 +1,4 @@
-# Scripts still use fuzzel --dmenu for custom menus.
+# Fuzzel dmenu scripts: beats, fuzzel-emoji, powermenu, power-profile-menu, set-wallpaper.
 {...}: {
   programs.fuzzel = {
     enable = true;

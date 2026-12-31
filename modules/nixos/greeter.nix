@@ -7,6 +7,13 @@
   services.logind.settings.Login.HandlePowerKey = "ignore";
 
   # Autologin skips pam_authenticate(); unlock the keyring with the LUKS passphrase instead.
+  security.pam.services.greetd.rules.session.fde_user_guard = {
+    order = config.security.pam.services.greetd.rules.session.fde_boot_pw.order - 1;
+    control = "[success=ignore default=1]";
+    modulePath = "${config.security.pam.package}/lib/security/pam_succeed_if.so";
+    args = [ "quiet" "user" "=" "vyrx" ];
+  };
+
   security.pam.services.greetd.rules.session.fde_boot_pw = {
     control = "optional";
     modulePath = "${pkgs.pam_fde_boot_pw}/lib/security/pam_fde_boot_pw.so";

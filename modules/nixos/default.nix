@@ -3,6 +3,7 @@
     ./audio.nix
     ./bloodshot.nix
     ./codex-desktop.nix
+    ./fingerprint.nix
     ./gaming.nix
     ./graphics.nix
     ./greeter.nix

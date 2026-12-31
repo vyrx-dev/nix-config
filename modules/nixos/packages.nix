@@ -43,7 +43,6 @@
 
     # ── AI Agents & Assistants ───────────────────────────────────────────
     opencode
-    opencode-desktop
     codex
     t3code
     # greetd auto-login leaves the keyring locked; avoid the libsecret hang.

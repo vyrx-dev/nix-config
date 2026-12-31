@@ -8,6 +8,7 @@
     ./greeter.nix
     ./hardware.nix
     ./nix.nix
+    ./opencode-desktop.nix
     ./openscreen.nix
     ./packages.nix
     ./phone-webcam.nix

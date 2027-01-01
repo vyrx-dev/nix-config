@@ -46,11 +46,11 @@ input * {
 }
 
 exec swayidle -w \
-    timeout 300 'lock-screen' \
+    timeout 300 'swaylock -f' \
     timeout 600 'swaymsg "output * power off"' \
     resume 'swaymsg "output * power on"' \
-    lock 'lock-screen' \
-    before-sleep 'lock-screen'
+    lock 'swaylock -f' \
+    before-sleep 'swaylock -f'
 
 # APPEARANCE & BEHAVIOR
 client.focused #718096 #404552 #f7fafc #718096 #718096
@@ -195,12 +195,12 @@ bindsym $mod+Alt+Right                       exec /home/vyrx/testing/obar/obar -
 bindsym $mod+Alt+Left                        exec /home/vyrx/testing/obar/obar --wall prev
 
 # ─── Session & Power ───
-bindsym $mod+Alt+l                           exec lock-screen
+bindsym $mod+Alt+l                           exec swaylock
 bindsym $mod+escape                          exec ~/Scripts/powermenu
 bindsym $mod+Shift+c                         reload
 bindsym $mod+Shift+e                         exec swaynag -t warning -m 'Exit sway?' -B 'Yes' 'swaymsg exit'
-bindsym --locked                             XF86PowerOff exec lock-screen && systemctl suspend
-bindswitch --reload --locked lid:on exec lock-screen
+bindsym --locked                             XF86PowerOff exec swaylock -f && systemctl suspend
+bindswitch --reload --locked lid:on exec swaylock -f
 
 # ─── Monitor Toggle ───
 bindsym Ctrl+Shift+1                         exec ~/Scripts/toggle-output eDP-1

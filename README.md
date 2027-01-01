@@ -18,7 +18,7 @@ It won't work on your machine as-is—poke around and take whatever is useful.
 ## Stack
 
 - **Sessions:** Niri (default autologin) and Sway via `greetd` + `tuigreet`, compositor-scoped XDG portals
-- **Bar & lock:** `obar` (bar, wallpaper, notifications) · `hyprlock` with native `fprintd` (FT9366 open-source driver)
+- **Bar & lock:** `obar` (bar, wallpaper, notifications) · `swaylock` (password-only) · FT9366 fingerprint (`sudo`, `polkit`)
 - **Launchers:** Vicinae on Niri · Fuzzel + `cliphist` on Sway
 - **Shell & dev:** Fish, Starship, Tmux, Foot/Kitty, Neovim, Zed, Go toolchain, Docker (socket-activated), `direnv` + `nix-direnv`
 - **Secrets & keyring:** `sops-nix` (age) · GNOME Keyring unlocked automatically from LUKS via `pam_fde_boot_pw`
@@ -33,10 +33,10 @@ It won't work on your machine as-is—poke around and take whatever is useful.
 ├── desktops/                    niri, sway, and shared Wayland portals/mimetypes
 ├── modules/
 │   ├── nixos/                   system, hardware, graphics, greeter, fingerprint, packages...
-│   └── home-manager/            fish, tmux, hyprlock, kanshi, mpd, scripts...
+│   └── home-manager/            fish, tmux, swaylock, kanshi, mpd, scripts...
 │       └── files/               dotfiles and scripts (Niri/Sway live-linked for instant reload)
 ├── home/vyrx/                   Home Manager entry point
-├── assets/                      screenshots and lock-screen avatar
+├── assets/                      desktop screenshots
 └── secrets/                     age-encrypted sops vault
 ```
 
@@ -75,7 +75,7 @@ sops secrets/secrets.yaml                   # edit secrets
 ```
 
 - Niri and Sway configs are out-of-store symlinks into `modules/home-manager/files/`, so edits reload immediately without a rebuild (Git handles rollback for those two files).
-- Fingerprint support (`sudo`, `polkit-1`, and `hyprlock`) can be turned off with one `enabled = false` toggle at the top of [fingerprint.nix](modules/nixos/fingerprint.nix).
+- Fingerprint support (`sudo` and `polkit-1`) can be turned off with one `enabled = false` toggle at the top of [fingerprint.nix](modules/nixos/fingerprint.nix).
 - [opencode-desktop.nix](modules/nixos/opencode-desktop.nix) and [ai-usagebar.nix](modules/home-manager/ai-usagebar.nix) pin upstream release binaries to skip heavy local compiles—bump version and hash together when updating.
 
 good luck.

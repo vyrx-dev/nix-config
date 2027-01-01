@@ -14,7 +14,7 @@ case "$choice" in
 	systemctl reboot
 	;;
 "Suspend")
-	lock-screen && systemctl suspend
+	swaylock -f && systemctl suspend
 	;;
 "Logout")
 	loginctl terminate-user $USER

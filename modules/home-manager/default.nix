@@ -6,7 +6,6 @@
     ./fish.nix
     ./foot.nix
     ./fuzzel.nix
-    ./hyprlock.nix
     ./kanshi.nix
     ./kitty.nix
     ./mpd.nix

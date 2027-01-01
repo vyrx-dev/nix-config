@@ -1,5 +1,5 @@
 {config, lib, pkgs, ...}: let
-  # Flip to false to disable all fingerprint support (fprintd, PAM, and hyprlock).
+  # Flip to false to disable all fingerprint support (fprintd and PAM).
   enabled = true;
 
   # Open-source FocalTech FT9366 (2808:a658) driver by ilyamiro (LGPL-2.1-or-later).
@@ -62,7 +62,6 @@ in {
         login.fprintAuth = false;
         su.fprintAuth = false;
         passwd.fprintAuth = false;
-        hyprlock.fprintAuth = false;
         swaylock.fprintAuth = false;
 
         sshd = lib.mkIf config.services.openssh.enable {
@@ -96,6 +95,10 @@ in {
           ];
         };
       };
+
+      powerManagement.resumeCommands = ''
+        ${pkgs.systemd}/bin/systemctl --no-block try-restart fprintd.service
+      '';
 
       security.pam.services = {
         sudo = fingerprintPam;

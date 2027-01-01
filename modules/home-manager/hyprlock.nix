@@ -114,13 +114,13 @@ in {
       image = [{
         monitor = "";
         path = "${../../assets/robot.png}";
-        size = 104;
+        size = 76;
         rounding = -1;
         border_size = 0;
         shadow_passes = 2;
         shadow_size = 8;
         shadow_color = "rgba(0, 0, 0, 0.55)";
-        position = "0, 48";
+        position = "0, -255";
         halign = "center";
         valign = "center";
       }];
@@ -130,9 +130,9 @@ in {
           monitor = "";
           text = "<b>$TIME</b>";
           font_family = "Inter";
-          font_size = 68;
+          font_size = 76;
           color = "rgba(242, 242, 245, 0.96)";
-          position = "0, 325";
+          position = "0, 315";
           halign = "center";
           valign = "center";
         }
@@ -142,7 +142,7 @@ in {
           font_family = "Inter";
           font_size = 18;
           color = "rgba(225, 225, 230, 0.85)";
-          position = "0, 260";
+          position = "0, 248";
           halign = "center";
           valign = "center";
         }
@@ -150,17 +150,17 @@ in {
         monitor = "";
         text = "$FPRINTPROMPT";
         font_family = "JetBrainsMono Nerd Font Propo";
-        font_size = 24;
+        font_size = 22;
         color = "rgba(185, 185, 195, 1.0)";
-        position = "0, -88";
+        position = "0, -372";
         halign = "center";
         valign = "center";
       };
 
       input-field = [{
         monitor = "";
-        size = "185, 42";
-        position = "0, -44";
+        size = "180, 36";
+        position = "0, -325";
         halign = "center";
         valign = "center";
         rounding = -1;

@@ -1,6 +1,6 @@
 # Working in /etc/nixos
 
-Build without activation. Run `git add -N .` for new flake files, then use the checks in [README.md](README.md). See [NIXOS-PERFORMANCE.md](NIXOS-PERFORMANCE.md) for repeatable build and closure measurements.
+Build without activation (`nix flake check --no-build --no-write-lock-file` and `nix build .#nixosConfigurations.nixos-btw.config.system.build.toplevel --no-link`). Run `git add -N .` for new flake files.
 
 - Get explicit approval before any switch, boot, test activation, reboot, or change to `hardware-configuration.nix`, LUKS or the bootloader. Never delete known-good rollback generations or commit secrets.
 - Keep `users.mutableUsers = true` (the default) so password changes persist. In `modules/nixos/greeter.nix`, keep the greetd session rule `fde_user_guard` (pam_succeed_if, `[success=ignore default=1]`) immediately before `fde_boot_pw`. A failed match skips exactly one rule.
